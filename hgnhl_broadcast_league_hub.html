@@ -1,0 +1,2705 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HGNHL | Hockey Guys National Hockey League</title>
+  <!-- Tailwind CSS CDN (Works directly on GitHub Pages with zero build step) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Broadcast & Data Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            rink: {
+              950: '#04070e',
+              900: '#070b14',
+              800: '#0d1526',
+              700: '#152238',
+              600: '#1f3150'
+            },
+            ice: {
+              400: '#38bdf8',
+              500: '#00d4ff',
+              600: '#0284c7'
+            },
+            gold: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Oswald', 'Impact', 'sans-serif'],
+            broadcast: ['Rajdhani', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Dark NHL Broadcast Styling */
+    body {
+      background-color: #070b14;
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(0, 212, 255, 0.09) 0%, transparent 45%),
+        radial-gradient(circle at 88% 8%, rgba(245, 158, 11, 0.07) 0%, transparent 40%),
+        linear-gradient(180deg, #04070e 0%, #070b14 40%, #0b1220 100%);
+      color: #f1f5f9;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #070b14; }
+    ::-webkit-scrollbar-thumb { background: #1f3150; border-radius: 6px; }
+    ::-webkit-scrollbar-thumb:hover { background: #00d4ff; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .glass-panel {
+      background: linear-gradient(180deg, rgba(13, 21, 38, 0.94) 0%, rgba(8, 13, 25, 0.97) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.16);
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.75);
+    }
+
+    .broadcast-card {
+      background: linear-gradient(145deg, #101a2f 0%, #090f1d 100%);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .broadcast-card:hover {
+      border-color: rgba(0, 212, 255, 0.45);
+      box-shadow: 0 10px 26px -8px rgba(0, 212, 255, 0.15);
+    }
+
+    .nav-tab-active {
+      background: linear-gradient(180deg, rgba(0, 212, 255, 0.18) 0%, rgba(0, 212, 255, 0.03) 100%);
+      border-bottom: 2px solid #00d4ff;
+      color: #ffffff !important;
+      text-shadow: 0 0 12px rgba(0, 212, 255, 0.45);
+    }
+
+    .rafter-banner {
+      clip-path: polygon(0 0, 100% 0, 100% 88%, 50% 100%, 0 88%);
+    }
+
+    .playoff-cutline td {
+      border-bottom: 2px dashed #f59e0b !important;
+    }
+
+    th.sortable {
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+    th.sortable:hover {
+      color: #00d4ff;
+      background-color: rgba(0, 212, 255, 0.08);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-ice-500 selection:text-rink-950">
+
+  <!-- TOP LIVE SCORE BROADCAST TICKER -->
+  <div class="bg-rink-950 border-b border-slate-800/90 sticky top-0 z-40 shadow-lg">
+    <div class="max-w-[1440px] mx-auto flex items-center">
+      <div class="bg-gradient-to-r from-ice-600 to-ice-500 text-rink-950 font-broadcast font-bold text-xs sm:text-sm px-3 py-2 tracking-wider uppercase flex items-center gap-1.5 shrink-0">
+        <span class="w-2 h-2 rounded-full bg-rink-950 animate-ping"></span>
+        <span>HGNHL WIRE</span>
+      </div>
+      <div id="broadcastTicker" class="flex items-center gap-2 overflow-x-auto py-1.5 px-3 no-scrollbar whitespace-nowrap text-xs"></div>
+    </div>
+  </div>
+
+  <!-- BROADCAST HEADER & MAIN TABS -->
+  <header class="bg-rink-900/95 border-b border-slate-800/90 backdrop-blur-md">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 pt-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-3">
+        <!-- SVG HGNHL Shield Crest & Title -->
+        <div class="flex items-center justify-between gap-3">
+          <div onclick="switchTab('hub')" class="flex items-center gap-3 cursor-pointer group">
+            <div class="w-12 h-12 sm:w-14 sm:h-14 shrink-0 drop-shadow-[0_0_12px_rgba(0,212,255,0.3)] group-hover:scale-105 transition-transform">
+              <svg viewBox="0 0 100 112" class="w-full h-full" aria-label="HGNHL Shield">
+                <defs>
+                  <linearGradient id="hgShield" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#1e293b"/>
+                    <stop offset="50%" stop-color="#070b14"/>
+                    <stop offset="100%" stop-color="#1e293b"/>
+                  </linearGradient>
+                  <linearGradient id="hgRim" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#00d4ff"/>
+                    <stop offset="50%" stop-color="#f8fafc"/>
+                    <stop offset="100%" stop-color="#f59e0b"/>
+                  </linearGradient>
+                </defs>
+                <path d="M50 4 L93 18 V54 C93 81 74 99 50 108 C26 99 7 81 7 54 V18 Z" fill="url(#hgShield)" stroke="url(#hgRim)" stroke-width="5"/>
+                <path d="M50 11 L86 23 V53 C86 76 70 91 50 100 C30 91 14 76 14 53 V23 Z" fill="none" stroke="#00d4ff" stroke-opacity="0.35" stroke-width="1.5"/>
+                <path d="M28 75 L72 29 M67 26 L77 31 L73 36" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M72 75 L28 29 M33 26 L23 31 L27 36" stroke="#00d4ff" stroke-width="3.5" stroke-linecap="round"/>
+                <rect x="15" y="43" width="70" height="24" rx="4" fill="#04070e" stroke="#00d4ff" stroke-width="2"/>
+                <text x="50" y="61" text-anchor="middle" fill="#ffffff" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="19" letter-spacing="1.5">HGNHL</text>
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-broadcast font-bold uppercase tracking-[0.22em] text-ice-500">Official Broadcast Network</span>
+                <span id="headerSeasonBadge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gold-500/15 text-gold-400 border border-gold-500/30"></span>
+              </div>
+              <h1 class="font-display text-xl sm:text-3xl font-bold tracking-wide text-white uppercase">
+                Hockey Guys National Hockey League
+              </h1>
+            </div>
+          </div>
+
+          <!-- Mobile Admin Button -->
+          <button onclick="handleAdminClick()" id="adminBtnMobile" class="lg:hidden px-3 py-2 rounded-lg font-broadcast font-bold text-xs uppercase tracking-wider border transition-all flex items-center gap-1.5"></button>
+        </div>
+
+        <!-- Season Selector & Desktop Admin Controls -->
+        <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2.5">
+          <div class="flex items-center gap-2 bg-rink-950/90 border border-slate-700/80 rounded-xl px-3 py-1.5">
+            <i class="fa-solid fa-calendar-days text-ice-500 text-xs"></i>
+            <span class="text-[11px] font-broadcast uppercase tracking-wider text-slate-400">Season:</span>
+            <select id="globalSeasonSelect" onchange="handleSeasonViewChange(this.value)" class="bg-transparent text-white font-broadcast font-bold text-sm focus:outline-none cursor-pointer pr-1"></select>
+          </div>
+
+          <div class="hidden lg:flex items-center gap-2">
+            <button onclick="handleAdminClick()" id="adminBtnDesktop" class="px-4 py-2 rounded-xl font-broadcast font-bold text-sm uppercase tracking-wider border transition-all flex items-center gap-2 shadow-md"></button>
+            <button onclick="lockAdmin()" id="lockAdminBtn" class="hidden px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 font-broadcast font-bold text-xs uppercase tracking-wider transition-all" title="Lock Admin Session">
+              <i class="fa-solid fa-lock mr-1"></i>Lock
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7 Primary Broadcast Navigation Tabs (+ Admin HQ Tab when unlocked) -->
+      <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar border-t border-slate-800/80 pt-1" id="mainNav">
+        <button data-tab="hub" onclick="switchTab('hub')" class="nav-btn px-3.5 py-2.5 rounded-t-lg font-broadcast font-bold text-sm uppercase tracking-wider whitespace-nowrap text-slate-300 hover:text-white transition-all flex items-center gap-2">
+          <i class="fa-solid fa-tv text-xs text-ice-500"></i>Hub
+        </button>
+        <button data-tab="scoreboard" onclick="switchTab('scoreboard')" class="nav-btn px-3.5 py-2.5 rounded-t-lg font-broadcast font-bold text-sm uppercase tracking-wider whitespace-nowrap text-slate-300 hover:text-white transition-all flex items-center gap-2">
+          <i class="fa-solid fa-hockey-puck text-xs text-ice-500"></i>Scoreboard
+        </button>
+        <button data-tab="standings" onclick="switchTab('standings')" class="nav-btn px-3.5 py-2.5 rounded-t-lg font-broadcast font-bold text-sm uppercase tracking-wider whitespace-nowrap text-slate-300 hover:text-white transition-all flex items-center gap-2">
+          <i class="fa-solid fa-ranking-star text-xs text-ice-500"></i>Standings
+        </button>
+        <button data-tab="schedule" onclick="switchTab('schedule')" class="nav-btn px-3.5 py-2.5 rounded-t-lg font-broadcast font-bold text-sm uppercase tracking-wider whitespace-nowrap text-slate-300 hover:text-white transition-all flex items-center gap-2">
+          <i class="fa-solid fa-sitemap text-xs text-ice-500"></i>Schedule &amp; Playoffs
+        </button>
+        <button data-tab="teams" onclick="switchTab('teams')" class="nav-btn px-3.5 py-2.5 rounded-t-lg font-broadcast font-bold text-sm uppercase tracking-wider whitespace-nowrap text-slate-300 hover:text-white transition-all flex items-center gap-2">
+          <i class="fa-solid fa-shield text-xs text-ice-500"></i>Teams &amp; Rosters
+        </button>
+        <button data-tab="players" onclick="switchTab('players')" class="nav-btn px-3.5 py-2.5 rounded-t-lg font-broadcast font-bold text-sm uppercase tracking-wider whitespace-nowrap text-slate-300 hover:text-white transition-all flex items-center gap-2">
+          <i class="fa-solid fa-person-skating text-xs text-ice-500"></i>Player Stats
+        </button>
+        <button data-tab="trophy" onclick="switchTab('trophy')" class="nav-btn px-3.5 py-2.5 rounded-t-lg font-broadcast font-bold text-sm uppercase tracking-wider whitespace-nowrap text-slate-300 hover:text-white transition-all flex items-center gap-2">
+          <i class="fa-solid fa-trophy text-xs text-gold-400"></i>Trophy Room
+        </button>
+        <button data-tab="admin" id="adminNavTab" onclick="handleAdminClick()" class="nav-btn hidden px-3.5 py-2.5 rounded-t-lg font-broadcast font-bold text-sm uppercase tracking-wider whitespace-nowrap text-gold-400 hover:text-amber-200 transition-all flex items-center gap-2">
+          <i class="fa-solid fa-sliders text-xs text-gold-400"></i>Admin HQ
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HISTORICAL ARCHIVE VIEWING BANNER -->
+  <div id="archiveViewNotice" class="hidden bg-gradient-to-r from-amber-950/80 via-amber-900/40 to-amber-950/80 border-b border-gold-500/40">
+    <div class="max-w-[1440px] mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-center gap-2 text-amber-200 font-medium">
+        <i class="fa-solid fa-clock-rotate-left text-gold-400"></i>
+        <span id="archiveNoticeText">Viewing Historical Archive</span>
+      </div>
+      <button onclick="returnToActiveSeason()" class="px-3 py-1 rounded-lg bg-gold-500 text-rink-950 font-broadcast font-bold uppercase text-xs tracking-wider hover:bg-gold-400 transition">
+        Return to Live Season
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT VIEWPORT -->
+  <main id="appViewport" class="max-w-[1440px] mx-auto px-3 sm:px-6 py-6 space-y-6"></main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-800/80 bg-rink-950/90 mt-12 py-6 text-xs text-slate-500">
+    <div class="max-w-[1440px] mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="font-broadcast uppercase tracking-widest text-slate-400">
+        HGNHL &bull; Hockey Guys National Hockey League Official Broadcast Engine
+      </div>
+      <div>
+        5 Skaters + 1 Goalie Max &bull; NHL Points (2-1-0) &bull; Per-Game Goalie GAA &bull; Standalone HTML5
+      </div>
+    </div>
+  </footer>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- MODAL OVERLAY (Box Scores, Player Cards, PIN Prompt, Confirmations) -->
+  <div id="modalOverlay" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto" onclick="if(event.target.id==='modalOverlay') closeModal()">
+    <div id="modalContent" class="glass-panel rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto border border-slate-700/90 shadow-2xl"></div>
+  </div>
+
+  <script>
+    /* ============================================================================
+       1. CONSTANTS, RUNTIME UI STATE & STORAGE
+       ============================================================================ */
+    const STORAGE_KEY = 'hgnhl_league_v1';
+    const ADMIN_PIN = '031315';
+
+    const uiState = {
+      activeTab: 'hub',
+      viewingSeasonId: null,
+      adminUnlocked: sessionStorage.getItem('hgnhl_admin_unlocked') === '1',
+      adminSubTab: 'scorekeeper',
+      // Scoreboard filters
+      sbPhase: 'all',
+      sbStatus: 'all',
+      sbTeam: 'all',
+      // Standings sort
+      stPhase: 'regular',
+      stSortField: 'NHL_DEFAULT',
+      stSortDir: 'desc',
+      // Schedule view
+      schedView: 'both',
+      // Player Stats filters & sort
+      plRole: 'Skater',
+      plScope: 'current',
+      plPhase: 'regular',
+      plTeam: 'all',
+      plSearch: '',
+      plSortField: 'pts',
+      plSortDir: 'desc',
+      // Admin Scorekeeper & Team editing
+      skSelectedGameId: null,
+      skMode: 'full',
+      skPhaseFilter: 'all',
+      editingTeamId: null,
+      editingPlayerRef: null, // { teamId, playerId }
+      carryRostersNextSeason: true
+    };
+
+    let leagueData = null;
+
+    /* ============================================================================
+       2. GENERAL UTILITIES & MODAL / TOAST SYSTEM (NO ALERT/CONFIRM)
+       ============================================================================ */
+    function uid(prefix = 'id') {
+      return prefix + '_' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+    }
+
+    function esc(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+
+    function fmtSvPct(sv, sa) {
+      if (!sa || sa <= 0) return '.000';
+      const p = Math.max(0, sv) / sa;
+      return p >= 1 ? '1.000' : p.toFixed(3).replace(/^0/, '');
+    }
+
+    function fmtGAA(ga, gp) {
+      return (!gp || gp <= 0) ? '0.00' : (ga / gp).toFixed(2);
+    }
+
+    function fmtPM(val) {
+      const n = Number(val) || 0;
+      return n > 0 ? `+${n}` : `${n}`;
+    }
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toastContainer');
+      const styles = {
+        info: 'border-ice-500 text-white',
+        success: 'border-emerald-400 text-emerald-100',
+        warning: 'border-gold-400 text-amber-100',
+        error: 'border-rose-500 text-rose-100'
+      };
+      const icons = {
+        info: 'fa-circle-info text-ice-500',
+        success: 'fa-circle-check text-emerald-400',
+        warning: 'fa-triangle-exclamation text-gold-400',
+        error: 'fa-circle-xmark text-rose-400'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto glass-panel border-l-4 ${styles[type] || styles.info} px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-sm transition-all duration-300`;
+      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><div class="font-medium flex-1">${esc(msg)}</div>`;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 260); }, 3200);
+    }
+
+    function openModal(html, maxWidth = 'max-w-4xl') {
+      const overlay = document.getElementById('modalOverlay');
+      const content = document.getElementById('modalContent');
+      content.className = `glass-panel rounded-2xl w-full ${maxWidth} max-h-[90vh] overflow-y-auto border border-slate-700/90 shadow-2xl`;
+      content.innerHTML = html;
+      overlay.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.add('hidden');
+    }
+
+    function openConfirmModal(title, message, confirmLabel, onConfirmFn) {
+      window._pendingConfirmAction = () => { closeModal(); onConfirmFn(); };
+      openModal(`
+        <div class="p-6 text-center space-y-4">
+          <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-gold-400 text-xl flex items-center justify-center mx-auto">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+          <h3 class="font-display text-2xl uppercase text-white">${esc(title)}</h3>
+          <p class="text-sm text-slate-300">${esc(message)}</p>
+          <div class="flex gap-3 justify-center pt-2">
+            <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-rink-800 text-slate-300 font-broadcast font-bold text-xs uppercase tracking-wider">Cancel</button>
+            <button onclick="window._pendingConfirmAction && window._pendingConfirmAction()" class="px-5 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-broadcast font-bold text-xs uppercase tracking-wider">${esc(confirmLabel)}</button>
+          </div>
+        </div>
+      `, 'max-w-md');
+    }
+
+    /* ============================================================================
+       3. ROUND-ROBIN SCHEDULE & DETERMINISTIC SAMPLE LEAGUE SEED GENERATOR
+       ============================================================================ */
+    function generateRoundRobinGames(teamIds, meetingsPerOpponent) {
+      if (teamIds.length < 2) return [];
+      const pool = [...teamIds];
+      if (pool.length % 2 !== 0) pool.push('BYE');
+      const n = pool.length;
+      const roundsPerCycle = n - 1;
+      const games = [];
+      let gameNumber = 1;
+      let globalRound = 1;
+
+      for (let c = 0; c < meetingsPerOpponent; c++) {
+        const arr = [...pool];
+        for (let r = 0; r < roundsPerCycle; r++) {
+          for (let i = 0; i < n / 2; i++) {
+            const a = arr[i], b = arr[n - 1 - i];
+            if (a !== 'BYE' && b !== 'BYE') {
+              const swap = (c % 2 === 1) || (i === 0 && r % 2 === 1);
+              games.push({
+                id: `gm_${globalRound}_${gameNumber}`,
+                gameNumber: gameNumber++,
+                phase: 'regular',
+                round: globalRound,
+                seriesId: null,
+                seriesGameNum: null,
+                homeTeamId: swap ? b : a,
+                awayTeamId: swap ? a : b,
+                status: 'scheduled',
+                homeScore: null,
+                awayScore: null,
+                otType: 'REG',
+                skaterStats: {},
+                goalieStats: {}
+              });
+            }
+          }
+          arr.splice(1, 0, arr.pop());
+          globalRound++;
+        }
+      }
+      return games;
+    }
+
+    // Generates realistic Skater & Goalie box score stats for sample data & simulator
+    function simulateBoxScore(season, homeId, awayId, hs, as, otType, seedNum = 1) {
+      let s = seedNum;
+      const rnd = () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
+      const skaterStats = {}, goalieStats = {};
+      const home = season.teams.find(t => t.id === homeId);
+      const away = season.teams.find(t => t.id === awayId);
+      if (!home || !away) return { skaterStats, goalieStats };
+
+      const populateSide = (team, gf, ga) => {
+        const skaters = team.roster.filter(p => p.role === 'Skater');
+        const goalie = team.roster.find(p => p.role === 'Goalie');
+        const baseShots = Math.max(gf + 10, Math.floor(18 + rnd() * 16));
+        skaters.forEach((p, i) => {
+          skaterStats[p.playerId] = {
+            played: true, g: 0, a: 0,
+            plusMinus: (otType === 'SO' ? 0 : gf - ga) + (Math.floor(rnd() * 3) - 1),
+            pim: rnd() < 0.22 ? 2 : 0,
+            sog: Math.max(1, Math.floor(baseShots / Math.max(1, skaters.length)) + (i < 2 ? 1 : 0)),
+            hit: Math.floor(rnd() * 5)
+          };
+        });
+        const creditedGoals = (otType === 'SO' && gf > ga) ? gf - 1 : gf;
+        for (let g = 0; g < creditedGoals && skaters.length > 0; g++) {
+          const idx = Math.min(skaters.length - 1, Math.floor(rnd() * rnd() * skaters.length));
+          const scorer = skaters[idx];
+          skaterStats[scorer.playerId].g++;
+          if (skaterStats[scorer.playerId].sog < skaterStats[scorer.playerId].g) {
+            skaterStats[scorer.playerId].sog = skaterStats[scorer.playerId].g + 1;
+          }
+          if (skaters.length > 1 && rnd() < 0.85) {
+            const a1 = skaters[(idx + 1 + Math.floor(rnd() * (skaters.length - 1))) % skaters.length];
+            skaterStats[a1.playerId].a++;
+            if (skaters.length > 2 && rnd() < 0.55) {
+              const a2 = skaters.find(x => x.playerId !== scorer.playerId && x.playerId !== a1.playerId);
+              if (a2) skaterStats[a2.playerId].a++;
+            }
+          }
+        }
+        const teamSog = skaters.reduce((sum, p) => sum + skaterStats[p.playerId].sog, 0);
+        return { goalie, teamSog: Math.max(teamSog, gf + 12) };
+      };
+
+      const hSide = populateSide(home, hs, as);
+      const aSide = populateSide(away, as, hs);
+      if (hSide.goalie) goalieStats[hSide.goalie.playerId] = { played: true, sa: Math.max(aSide.teamSog, as), ga: as };
+      if (aSide.goalie) goalieStats[aSide.goalie.playerId] = { played: true, sa: Math.max(hSide.teamSog, hs), ga: hs };
+      return { skaterStats, goalieStats };
+    }
+
+    // Compact deterministic Sample HGNHL Generator (Archived Season 1 + Live Season 2)
+    function createSampleLeagueData() {
+      const specs = [
+        ['t_nwt', 'Northwoods Timberwolves', 'NWT', '#10b981', '#064e3b', ['Connor Vance', 'Brody Callahan', 'Luke Kowalski', 'Mason St. Clair', 'Zane Mercer', 'Colton Smith']],
+        ['t_ihk', 'Ice Hawks', 'IHK', '#00d4ff', '#0c4a6e', ['Jack Lindstrom', 'Tyler Cole', 'Evan Hayes', 'Ryan West', 'Gavin O\'Reilly', 'Henrik Ward']],
+        ['t_blz', 'Midnight Blizzards', 'BLZ', '#818cf8', '#1e1b4b', ['Wyatt Kane', 'Dylan Moore', 'Cole Jensen', 'Noah Vance-Roy', 'Caleb Nash', 'Carter Roy']],
+        ['t_irm', 'Iron Range Miners', 'IRM', '#f59e0b', '#78350f', ['Logan Steele', 'Blake Lund', 'Brady Voss', 'Tanner Boyd', 'Derek Holm', 'Wyatt Bell']],
+        ['t_vpr', 'Neon Vipers', 'VPR', '#ec4899', '#500724', ['Maverick Diaz', 'Jaxon Cross', 'Quinn Vale', 'Austin Reid', 'Shane Knox', 'Linus Fox']],
+        ['t_kng', 'Rink Kings', 'KNG', '#eab308', '#422006', ['Sidney Grant', 'Leon Beck', 'Roman Sterling', 'Alex Shaw', 'Victor Price', 'Juuse Knight']]
+      ];
+
+      const playersDirectory = [];
+      const buildTeams = (count) => specs.slice(0, count).map(([id, name, abbr, primaryColor, secondaryColor, names]) => ({
+        id, name, abbr, primaryColor, secondaryColor,
+        roster: names.map((pName, idx) => {
+          const pid = `pl_${abbr.toLowerCase()}_${idx + 1}`;
+          const role = idx === 5 ? 'Goalie' : 'Skater';
+          if (!playersDirectory.some(x => x.id === pid)) playersDirectory.push({ id: pid, name: pName, defaultRole: role });
+          return { playerId: pid, name: pName, role };
+        })
+      }));
+
+      // Archived Season 1 (4 Original Teams + Completed Playoffs won by NWT)
+      const s1 = {
+        id: 'season_1', name: 'Season 1: Inaugural Cup', status: 'archived',
+        settings: { meetingsPerOpponent: 2, playoffTeams: 4, seriesLength: 3 },
+        teams: buildTeams(4), games: [],
+        playoffs: { started: false, completed: false, championTeamId: null, runnerUpTeamId: null, rounds: [] }
+      };
+      s1.games = generateRoundRobinGames(s1.teams.map(t => t.id), 2);
+      const presets = [[5,2,'REG'],[3,4,'OT'],[4,1,'REG'],[2,3,'SO'],[6,3,'REG'],[2,4,'REG'],[4,0,'REG'],[5,4,'OT'],[3,1,'REG']];
+      s1.games.forEach((g, i) => {
+        let [hs, as, ot] = presets[i % presets.length];
+        if (g.awayTeamId === 't_nwt' && hs > as) [hs, as] = [as, hs];
+        Object.assign(g, { status: 'final', homeScore: hs, awayScore: as, otType: ot }, simulateBoxScore(s1, g.homeTeamId, g.awayTeamId, hs, as, ot, 101 + i * 17));
+      });
+      startOfficialPlayoffs(s1);
+      // Score Semifinals & Cup Final for Season 1
+      for (let r = 0; r < 2; r++) {
+        (s1.playoffs.rounds[r]?.series || []).forEach((ser, idx) => {
+          const targetWinner = (ser.highTeamId === 't_nwt' || ser.lowTeamId === 't_nwt') ? 't_nwt' : ser.highTeamId;
+          ser.gameIds.slice(0, 2).forEach((gid, gi) => {
+            const gm = s1.games.find(x => x.id === gid);
+            const homeWins = gm.homeTeamId === targetWinner;
+            const [hs, as] = homeWins ? [4, 2] : [1, 3];
+            Object.assign(gm, { status: 'final', homeScore: hs, awayScore: as, otType: gi === 1 ? 'OT' : 'REG' },
+              simulateBoxScore(s1, gm.homeTeamId, gm.awayTeamId, hs, as, gi === 1 ? 'OT' : 'REG', 400 + r * 50 + idx * 13 + gi));
+          });
+        });
+        syncPlayoffProgression(s1);
+      }
+
+      // Active Season 2 (6 Teams, 30-game Round-Robin with 21 completed & 9 upcoming)
+      const s2 = {
+        id: 'season_2', name: 'Season 2: Winter Classic', status: 'active',
+        settings: { meetingsPerOpponent: 2, playoffTeams: 4, seriesLength: 3 },
+        teams: buildTeams(6), games: [],
+        playoffs: { started: false, completed: false, championTeamId: null, runnerUpTeamId: null, rounds: [] }
+      };
+      s2.games = generateRoundRobinGames(s2.teams.map(t => t.id), 2);
+      s2.games.slice(0, 21).forEach((g, i) => {
+        const [hs, as, ot] = presets[(i * 2) % presets.length];
+        Object.assign(g, { status: 'final', homeScore: hs, awayScore: as, otType: ot }, simulateBoxScore(s2, g.homeTeamId, g.awayTeamId, hs, as, ot, 701 + i * 29));
+      });
+
+      return { version: 1, activeSeasonId: 'season_2', playersDirectory, seasons: [s1, s2] };
+    }
+
+    function loadLeagueData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.seasons) && parsed.seasons.length > 0) {
+            leagueData = parsed;
+            return;
+          }
+        }
+      } catch (e) { console.warn('Storage parse fallback:', e); }
+      leagueData = createSampleLeagueData();
+      saveLeagueData();
+    }
+
+    function saveLeagueData() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(leagueData)); } catch (e) { console.error(e); }
+    }
+
+    function getViewingSeason() {
+      const id = uiState.viewingSeasonId || leagueData.activeSeasonId;
+      return leagueData.seasons.find(s => s.id === id) || leagueData.seasons[leagueData.seasons.length - 1];
+    }
+
+    function getActiveSeason() {
+      return leagueData.seasons.find(s => s.id === leagueData.activeSeasonId) || leagueData.seasons[leagueData.seasons.length - 1];
+    }
+
+    function getTeam(season, teamId) {
+      return season?.teams.find(t => t.id === teamId) || null;
+    }
+
+    /* ============================================================================
+       4. DYNAMIC NHL STANDINGS & PLAYER / CAREER STAT ENGINE
+       ============================================================================ */
+    function computeStandings(season, phase = 'regular') {
+      if (!season) return [];
+      const map = {};
+      season.teams.forEach(t => {
+        map[t.id] = {
+          teamId: t.id, name: t.name, abbr: t.abbr,
+          primaryColor: t.primaryColor, secondaryColor: t.secondaryColor,
+          gp: 0, w: 0, l: 0, otl: 0, pts: 0, ptsPct: 0,
+          gf: 0, ga: 0, diff: 0, gfGp: 0, gaGp: 0,
+          sog: 0, hit: 0, pim: 0, results: []
+        };
+      });
+
+      season.games.forEach(g => {
+        if (g.status !== 'final') return;
+        if (phase !== 'combined' && g.phase !== phase) return;
+        const h = map[g.homeTeamId], a = map[g.awayTeamId];
+        if (!h || !a) return;
+
+        const hs = Number(g.homeScore) || 0, as = Number(g.awayScore) || 0;
+        const extra = g.otType === 'OT' || g.otType === 'SO';
+        h.gp++; a.gp++; h.gf += hs; h.ga += as; a.gf += as; a.ga += hs;
+
+        if (hs > as) {
+          h.w++; h.pts += 2; h.results.push('W');
+          if (extra) { a.otl++; a.pts += 1; a.results.push('OTL'); } else { a.l++; a.results.push('L'); }
+        } else if (as > hs) {
+          a.w++; a.pts += 2; a.results.push('W');
+          if (extra) { h.otl++; h.pts += 1; h.results.push('OTL'); } else { h.l++; h.results.push('L'); }
+        }
+
+        const addSkaterTeamTotals = (teamId, target) => {
+          const tm = getTeam(season, teamId);
+          tm?.roster.forEach(r => {
+            const st = g.skaterStats?.[r.playerId];
+            if (st?.played) {
+              target.sog += Number(st.sog) || 0;
+              target.hit += Number(st.hit) || 0;
+              target.pim += Number(st.pim) || 0;
+            }
+          });
+        };
+        addSkaterTeamTotals(g.homeTeamId, h);
+        addSkaterTeamTotals(g.awayTeamId, a);
+      });
+
+      const rows = Object.values(map).map(t => {
+        t.diff = t.gf - t.ga;
+        t.ptsPct = t.gp > 0 ? t.pts / (t.gp * 2) : 0;
+        t.gfGp = t.gp > 0 ? t.gf / t.gp : 0;
+        t.gaGp = t.gp > 0 ? t.ga / t.gp : 0;
+        if (!t.results.length) {
+          t.strk = '-';
+        } else {
+          const last = t.results[t.results.length - 1];
+          let cnt = 0;
+          for (let i = t.results.length - 1; i >= 0 && t.results[i] === last; i--) cnt++;
+          t.strk = `${last === 'OTL' ? 'OT' : last}${cnt}`;
+        }
+        return t;
+      });
+
+      // Standard NHL Tiebreakers: PTS -> W -> DIFF -> GF
+      rows.sort((a, b) => (b.pts - a.pts) || (b.w - a.w) || (b.diff - a.diff) || (b.gf - a.gf) || a.name.localeCompare(b.name));
+      rows.forEach((t, idx) => { t.officialSeed = idx + 1; });
+      return rows;
+    }
+
+    function computePlayerStats({ scope = 'season', seasonId = null, phase = 'regular' } = {}) {
+      const skaters = {}, goalies = {};
+      const seasons = scope === 'career'
+        ? leagueData.seasons
+        : [leagueData.seasons.find(s => s.id === (seasonId || getViewingSeason()?.id))].filter(Boolean);
+
+      seasons.forEach(s => {
+        s.teams.forEach(t => {
+          t.roster.forEach(m => {
+            const target = m.role === 'Goalie' ? goalies : skaters;
+            if (!target[m.playerId]) {
+              target[m.playerId] = m.role === 'Goalie'
+                ? { playerId: m.playerId, name: m.name, role: 'Goalie', teamId: t.id, teamName: t.name, teamAbbr: t.abbr, primaryColor: t.primaryColor, secondaryColor: t.secondaryColor, seasonsSet: new Set(), gp: 0, w: 0, l: 0, otl: 0, sa: 0, sv: 0, ga: 0, svPct: 0, gaa: 0, so: 0 }
+                : { playerId: m.playerId, name: m.name, role: 'Skater', teamId: t.id, teamName: t.name, teamAbbr: t.abbr, primaryColor: t.primaryColor, secondaryColor: t.secondaryColor, seasonsSet: new Set(), gp: 0, g: 0, a: 0, pts: 0, plusMinus: 0, pim: 0, sog: 0, shPct: 0, hit: 0, ptsGp: 0 };
+            } else {
+              Object.assign(target[m.playerId], { name: m.name, teamId: t.id, teamName: t.name, teamAbbr: t.abbr, primaryColor: t.primaryColor, secondaryColor: t.secondaryColor });
+            }
+            target[m.playerId].seasonsSet.add(s.id);
+          });
+        });
+
+        const pidToTeam = {};
+        s.teams.forEach(t => t.roster.forEach(r => { pidToTeam[r.playerId] = t.id; }));
+
+        s.games.forEach(gm => {
+          if (gm.status !== 'final') return;
+          if (phase !== 'combined' && gm.phase !== phase) return;
+          const hs = Number(gm.homeScore) || 0, as = Number(gm.awayScore) || 0;
+          const extra = gm.otType === 'OT' || gm.otType === 'SO';
+
+          Object.entries(gm.skaterStats || {}).forEach(([pid, st]) => {
+            if (!st?.played || !skaters[pid]) return;
+            const rec = skaters[pid];
+            rec.gp++;
+            rec.g += Number(st.g) || 0;
+            rec.a += Number(st.a) || 0;
+            rec.plusMinus += Number(st.plusMinus) || 0;
+            rec.pim += Number(st.pim) || 0;
+            rec.sog += Number(st.sog) || 0;
+            rec.hit += Number(st.hit) || 0;
+          });
+
+          Object.entries(gm.goalieStats || {}).forEach(([pid, gst]) => {
+            if (!gst?.played || !goalies[pid]) return;
+            const rec = goalies[pid];
+            const isHome = pidToTeam[pid] === gm.homeTeamId;
+            const myScore = isHome ? hs : as;
+            const oppScore = isHome ? as : hs;
+            rec.gp++;
+            if (myScore > oppScore) rec.w++;
+            else if (extra) rec.otl++;
+            else rec.l++;
+
+            const ga = (gst.ga !== undefined && gst.ga !== null) ? Number(gst.ga) : oppScore;
+            const sa = Math.max(Number(gst.sa) || 0, ga);
+            rec.ga += ga;
+            rec.sa += sa;
+            rec.sv += Math.max(0, sa - ga);
+            if (ga === 0) rec.so++;
+          });
+        });
+      });
+
+      return {
+        skaters: Object.values(skaters).map(p => {
+          p.pts = p.g + p.a;
+          p.shPct = p.sog > 0 ? (p.g / p.sog) * 100 : 0;
+          p.ptsGp = p.gp > 0 ? p.pts / p.gp : 0;
+          p.seasonsCount = p.seasonsSet.size;
+          return p;
+        }),
+        goalies: Object.values(goalies).map(g => {
+          g.svPct = g.sa > 0 ? g.sv / g.sa : 0;
+          g.gaa = g.gp > 0 ? g.ga / g.gp : 0; // GAA = Goals Against per Game Played
+          g.seasonsCount = g.seasonsSet.size;
+          return g;
+        })
+      };
+    }
+
+    /* ============================================================================
+       5. AUTOMATIC POSTSEASON QUALIFICATION & TOURNAMENT BRACKET ENGINE
+       ============================================================================ */
+    function createPlayoffSeries(season, roundIndex, slotIndex, highSeed, highTeamId, lowSeed, lowTeamId) {
+      const len = Number(season.settings.seriesLength) || 3;
+      const seriesId = uid('ser');
+      const gameIds = [];
+      const hostPattern = len === 1 ? [true] : len === 3 ? [true, false, true] : len === 5 ? [true, true, false, false, true] : [true, true, false, false, true, false, true];
+      let nextNum = season.games.reduce((m, g) => Math.max(m, g.gameNumber || 0), 0) + 1;
+
+      for (let i = 0; i < len; i++) {
+        const highHosts = hostPattern[i];
+        const gm = {
+          id: uid('pgm'),
+          gameNumber: nextNum++,
+          phase: 'playoffs',
+          round: roundIndex + 1,
+          seriesId,
+          seriesGameNum: i + 1,
+          homeTeamId: highHosts ? highTeamId : lowTeamId,
+          awayTeamId: highHosts ? lowTeamId : highTeamId,
+          status: 'scheduled',
+          homeScore: null,
+          awayScore: null,
+          otType: 'REG',
+          skaterStats: {},
+          goalieStats: {}
+        };
+        season.games.push(gm);
+        gameIds.push(gm.id);
+      }
+      return { id: seriesId, roundIndex, slotIndex, highSeed, highTeamId, lowSeed, lowTeamId, highWins: 0, lowWins: 0, winnerTeamId: null, loserTeamId: null, gameIds };
+    }
+
+    function normalizeQualifierCount(requested, teamCount) {
+      const cap = Math.min(Number(requested) || 4, teamCount);
+      return cap >= 8 ? 8 : cap >= 6 ? 6 : cap >= 4 ? 4 : 2;
+    }
+
+    function startOfficialPlayoffs(season) {
+      if (!season || season.playoffs.started || season.teams.length < 2) return;
+      const standings = computeStandings(season, 'regular');
+      const qCount = normalizeQualifierCount(season.settings.playoffTeams, standings.length);
+      const q = standings.slice(0, qCount);
+
+      season.playoffs = { started: true, completed: false, championTeamId: null, runnerUpTeamId: null, qCount, byes: [], rounds: [] };
+
+      if (qCount === 2) {
+        season.playoffs.rounds.push({ roundIndex: 0, name: 'HGNHL Cup Final', series: [createPlayoffSeries(season, 0, 0, 1, q[0].teamId, 2, q[1].teamId)] });
+      } else if (qCount === 4) {
+        season.playoffs.rounds.push({
+          roundIndex: 0, name: 'Semifinals',
+          series: [
+            createPlayoffSeries(season, 0, 0, 1, q[0].teamId, 4, q[3].teamId),
+            createPlayoffSeries(season, 0, 1, 2, q[1].teamId, 3, q[2].teamId)
+          ]
+        });
+      } else if (qCount === 6) {
+        season.playoffs.byes = [{ seed: 1, teamId: q[0].teamId }, { seed: 2, teamId: q[1].teamId }];
+        season.playoffs.rounds.push({
+          roundIndex: 0, name: 'Quarterfinals (Top 2 Seeds Bye)',
+          series: [
+            createPlayoffSeries(season, 0, 0, 3, q[2].teamId, 6, q[5].teamId),
+            createPlayoffSeries(season, 0, 1, 4, q[3].teamId, 5, q[4].teamId)
+          ]
+        });
+      } else {
+        const pairs = [[0,7],[3,4],[1,6],[2,5]];
+        season.playoffs.rounds.push({
+          roundIndex: 0, name: 'Quarterfinals',
+          series: pairs.map(([hi, lo], idx) => createPlayoffSeries(season, 0, idx, hi + 1, q[hi].teamId, lo + 1, q[lo].teamId))
+        });
+      }
+    }
+
+    function syncPlayoffProgression(season) {
+      if (!season) return;
+      const regGames = season.games.filter(g => g.phase === 'regular');
+      if (!season.playoffs.started && regGames.length > 0 && regGames.every(g => g.status === 'final')) {
+        startOfficialPlayoffs(season);
+      }
+      if (!season.playoffs.started) return;
+
+      const winsNeeded = Math.ceil((Number(season.settings.seriesLength) || 3) / 2);
+
+      for (let rIdx = 0; rIdx < season.playoffs.rounds.length; rIdx++) {
+        const round = season.playoffs.rounds[rIdx];
+        round.series.forEach(ser => {
+          let hw = 0, lw = 0;
+          ser.gameIds.forEach(gid => {
+            const gm = season.games.find(x => x.id === gid);
+            if (!gm || gm.status !== 'final' || hw >= winsNeeded || lw >= winsNeeded) return;
+            const winId = gm.homeScore > gm.awayScore ? gm.homeTeamId : gm.awayTeamId;
+            if (winId === ser.highTeamId) hw++; else if (winId === ser.lowTeamId) lw++;
+          });
+          ser.highWins = hw; ser.lowWins = lw;
+          ser.winnerTeamId = hw >= winsNeeded ? ser.highTeamId : (lw >= winsNeeded ? ser.lowTeamId : null);
+          ser.loserTeamId = hw >= winsNeeded ? ser.lowTeamId : (lw >= winsNeeded ? ser.highTeamId : null);
+        });
+
+        if (!round.series.every(s => Boolean(s.winnerTeamId))) {
+          season.playoffs.completed = false;
+          season.playoffs.championTeamId = null;
+          season.playoffs.runnerUpTeamId = null;
+          break;
+        }
+
+        const isFinalRound = round.series.length === 1 && !(rIdx === 0 && season.playoffs.qCount === 6);
+        if (isFinalRound) {
+          season.playoffs.completed = true;
+          season.playoffs.championTeamId = round.series[0].winnerTeamId;
+          season.playoffs.runnerUpTeamId = round.series[0].loserTeamId;
+          break;
+        }
+
+        if (!season.playoffs.rounds[rIdx + 1]) {
+          let adv = round.series.map(s => ({ teamId: s.winnerTeamId, seed: s.winnerTeamId === s.highTeamId ? s.highSeed : s.lowSeed }));
+          if (rIdx === 0 && season.playoffs.qCount === 6 && season.playoffs.byes?.length === 2) {
+            adv = [...season.playoffs.byes, ...adv].sort((a, b) => a.seed - b.seed);
+            season.playoffs.rounds.push({
+              roundIndex: rIdx + 1, name: 'Semifinals',
+              series: [
+                createPlayoffSeries(season, rIdx + 1, 0, adv[0].seed, adv[0].teamId, adv[3].seed, adv[3].teamId),
+                createPlayoffSeries(season, rIdx + 1, 1, adv[1].seed, adv[1].teamId, adv[2].seed, adv[2].teamId)
+              ]
+            });
+          } else {
+            const nextSeries = [];
+            for (let i = 0; i < adv.length; i += 2) {
+              if (!adv[i + 1]) continue;
+              const hi = adv[i].seed < adv[i + 1].seed ? adv[i] : adv[i + 1];
+              const lo = adv[i].seed < adv[i + 1].seed ? adv[i + 1] : adv[i];
+              nextSeries.push(createPlayoffSeries(season, rIdx + 1, i / 2, hi.seed, hi.teamId, lo.seed, lo.teamId));
+            }
+            if (nextSeries.length) {
+              season.playoffs.rounds.push({
+                roundIndex: rIdx + 1,
+                name: nextSeries.length === 1 ? 'HGNHL Cup Final' : 'Semifinals',
+                series: nextSeries
+              });
+            }
+          }
+        }
+      }
+    }
+
+    function getProjectedBracket(season) {
+      const st = computeStandings(season, 'regular');
+      if (st.length < 2) return null;
+      const qCount = normalizeQualifierCount(season.settings.playoffTeams, st.length);
+      const q = st.slice(0, qCount);
+      if (qCount === 2) return { title: 'Projected HGNHL Cup Final', byes: [], pairs: [[1, q[0], 2, q[1]]] };
+      if (qCount === 4) return { title: 'Projected Semifinals', byes: [], pairs: [[1, q[0], 4, q[3]], [2, q[1], 3, q[2]]] };
+      if (qCount === 6) return { title: 'Projected Quarterfinals (Top 2 Seeds Earn Byes)', byes: [{ seed: 1, team: q[0] }, { seed: 2, team: q[1] }], pairs: [[3, q[2], 6, q[5]], [4, q[3], 5, q[4]]] };
+      return { title: 'Projected Quarterfinals', byes: [], pairs: [[1, q[0], 8, q[7]], [4, q[3], 5, q[4]], [2, q[1], 7, q[6]], [3, q[2], 6, q[5]]] };
+    }
+
+    /* ============================================================================
+       6. SHARED UI BADGES, HEADER, TICKER & ROUTER
+       ============================================================================ */
+    function renderBadge(team, size = 'md') {
+      if (!team) return `<span class="text-slate-500">TBD</span>`;
+      const cls = { xs: 'w-6 h-6 text-[10px]', sm: 'w-8 h-8 text-xs', md: 'w-10 h-10 text-sm', lg: 'w-12 h-12 text-base' }[size] || 'w-10 h-10 text-sm';
+      return `<div class="${cls} rounded-lg font-display font-bold tracking-wider flex items-center justify-center shrink-0 text-white shadow-md border border-white/20" style="background:linear-gradient(135deg, ${team.primaryColor} 0%, ${team.secondaryColor || '#0f172a'} 100%)">${esc(team.abbr)}</div>`;
+    }
+
+    function getLatestChampion() {
+      for (let i = leagueData.seasons.length - 1; i >= 0; i--) {
+        const s = leagueData.seasons[i];
+        if (s.playoffs?.completed && s.playoffs.championTeamId) {
+          const champ = getTeam(s, s.playoffs.championTeamId);
+          if (champ) return { season: s, champ, runnerUp: getTeam(s, s.playoffs.runnerUpTeamId) };
+        }
+      }
+      return null;
+    }
+
+    function renderHeaderAndTicker() {
+      const viewing = getViewingSeason();
+      const active = getActiveSeason();
+      const archCnt = leagueData.seasons.filter(s => s.status === 'archived').length;
+
+      document.getElementById('headerSeasonBadge').textContent = archCnt > 0 ? `${archCnt} Archived Season${archCnt > 1 ? 's' : ''}` : 'Live Season';
+
+      document.getElementById('globalSeasonSelect').innerHTML = [...leagueData.seasons].reverse().map(s => {
+        const tag = s.id === leagueData.activeSeasonId ? ' (LIVE)' : ' (ARCHIVE)';
+        return `<option value="${s.id}" class="bg-rink-900 text-white" ${s.id === viewing?.id ? 'selected' : ''}>${esc(s.name)}${tag}</option>`;
+      }).join('');
+
+      const archBar = document.getElementById('archiveViewNotice');
+      if (viewing && viewing.id !== active?.id) {
+        archBar.classList.remove('hidden');
+        document.getElementById('archiveNoticeText').textContent = `Viewing Archived Season: ${viewing.name}`;
+      } else {
+        archBar.classList.add('hidden');
+      }
+
+      const dBtn = document.getElementById('adminBtnDesktop');
+      const mBtn = document.getElementById('adminBtnMobile');
+      const lockBtn = document.getElementById('lockAdminBtn');
+      const adminTab = document.getElementById('adminNavTab');
+
+      if (uiState.adminUnlocked) {
+        dBtn.className = 'px-4 py-2 rounded-xl font-broadcast font-bold text-sm uppercase tracking-wider border border-gold-400/60 bg-gold-500/20 text-gold-400 hover:bg-gold-500/30 transition-all flex items-center gap-2 shadow-md';
+        dBtn.innerHTML = `<i class="fa-solid fa-unlock-keyhole"></i><span>Admin HQ</span>`;
+        mBtn.className = 'lg:hidden px-3 py-2 rounded-lg font-broadcast font-bold text-xs uppercase tracking-wider border border-gold-400/60 bg-gold-500/20 text-gold-400 flex items-center gap-1.5';
+        mBtn.innerHTML = `<i class="fa-solid fa-unlock-keyhole"></i><span>Admin</span>`;
+        lockBtn.classList.remove('hidden');
+        adminTab.classList.remove('hidden');
+      } else {
+        dBtn.className = 'px-4 py-2 rounded-xl font-broadcast font-bold text-sm uppercase tracking-wider border border-slate-700 bg-rink-800 hover:border-ice-500 text-slate-200 transition-all flex items-center gap-2 shadow-md';
+        dBtn.innerHTML = `<i class="fa-solid fa-lock text-ice-500"></i><span>Admin HQ</span>`;
+        mBtn.className = 'lg:hidden px-3 py-2 rounded-lg font-broadcast font-bold text-xs uppercase tracking-wider border border-slate-700 bg-rink-800 text-slate-200 flex items-center gap-1.5';
+        mBtn.innerHTML = `<i class="fa-solid fa-lock text-ice-500"></i><span>Admin</span>`;
+        lockBtn.classList.add('hidden');
+        adminTab.classList.add('hidden');
+      }
+
+      document.querySelectorAll('#mainNav .nav-btn').forEach(b => {
+        b.classList.toggle('nav-tab-active', b.dataset.tab === uiState.activeTab);
+      });
+
+      const ticker = document.getElementById('broadcastTicker');
+      if (!viewing || !viewing.games.length) {
+        ticker.innerHTML = `<span class="text-slate-400 px-2">No games scheduled yet. Unlock Admin HQ (PIN 031315) to build teams &amp; generate your season!</span>`;
+        return;
+      }
+      const recent = viewing.games.filter(g => g.status === 'final').slice(-6).reverse();
+      const upcoming = viewing.games.filter(g => g.status === 'scheduled').slice(0, 5);
+      ticker.innerHTML = [...recent, ...upcoming].map(g => {
+        const aw = getTeam(viewing, g.awayTeamId), hm = getTeam(viewing, g.homeTeamId);
+        if (!aw || !hm) return '';
+        const fin = g.status === 'final';
+        const ot = fin && g.otType !== 'REG' ? ` (${g.otType})` : '';
+        return `
+          <button onclick="openBoxScoreModal('${viewing.id}','${g.id}')" class="inline-flex items-center gap-2 bg-rink-900 hover:bg-rink-700 border border-slate-800 hover:border-ice-500/50 rounded-lg px-3 py-1 transition shrink-0">
+            <span class="w-2 h-2 rounded-full" style="background:${aw.primaryColor}"></span>
+            <span class="font-broadcast font-bold ${fin && g.awayScore > g.homeScore ? 'text-white' : 'text-slate-300'}">${esc(aw.abbr)} ${fin ? g.awayScore : ''}</span>
+            <span class="text-slate-600">@</span>
+            <span class="w-2 h-2 rounded-full" style="background:${hm.primaryColor}"></span>
+            <span class="font-broadcast font-bold ${fin && g.homeScore > g.awayScore ? 'text-white' : 'text-slate-300'}">${esc(hm.abbr)} ${fin ? g.homeScore : ''}</span>
+            <span class="text-[10px] font-broadcast uppercase px-1.5 py-0.5 rounded ${fin ? 'bg-slate-800 text-ice-400' : 'bg-amber-500/10 text-amber-300'}">
+              ${g.phase === 'playoffs' ? 'PLY ' : ''}${fin ? `FINAL${ot}` : `RD ${g.round}`}
+            </span>
+          </button>`;
+      }).join('');
+    }
+
+    function switchTab(tab) {
+      if (tab === 'admin' && !uiState.adminUnlocked) { openAdminPinModal(); return; }
+      uiState.activeTab = tab;
+      renderAll();
+    }
+
+    function handleSeasonViewChange(id) {
+      uiState.viewingSeasonId = id;
+      if (uiState.plScope !== 'career') uiState.plScope = 'current';
+      renderAll();
+    }
+
+    function returnToActiveSeason() {
+      uiState.viewingSeasonId = leagueData.activeSeasonId;
+      renderAll();
+    }
+
+    function renderAll() {
+      const season = getViewingSeason();
+      if (season) syncPlayoffProgression(season);
+      renderHeaderAndTicker();
+      const vp = document.getElementById('appViewport');
+      const views = {
+        hub: () => renderHubPage(season),
+        scoreboard: () => renderScoreboardPage(season),
+        standings: () => renderStandingsPage(season),
+        schedule: () => renderSchedulePage(season),
+        teams: () => renderTeamsPage(season),
+        players: () => renderPlayersPage(season),
+        trophy: () => renderTrophyRoomPage(),
+        admin: () => uiState.adminUnlocked ? renderAdminPage() : renderHubPage(season)
+      };
+      vp.innerHTML = (views[uiState.activeTab] || views.hub)();
+    }
+
+    function renderEmptyPrompt() {
+      return `
+        <div class="glass-panel rounded-2xl p-8 sm:p-12 text-center max-w-2xl mx-auto my-8 space-y-4">
+          <div class="w-16 h-16 rounded-2xl bg-ice-500/15 border border-ice-500/40 text-ice-400 text-3xl flex items-center justify-center mx-auto">
+            <i class="fa-solid fa-hockey-puck"></i>
+          </div>
+          <h2 class="font-display text-3xl uppercase text-white">Blank HGNHL League Ready</h2>
+          <p class="text-slate-300 text-sm">Unlock <strong>Admin HQ</strong> (PIN <code class="px-1.5 py-0.5 rounded bg-rink-950 text-ice-400">031315</code>) to create your custom teams, add 5 Skaters + 1 Goalie per club, and automatically generate your schedule &amp; playoff tournament!</p>
+          <button onclick="handleAdminClick()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-ice-600 to-ice-500 text-rink-950 font-broadcast font-bold uppercase tracking-wider text-sm shadow-lg">
+            <i class="fa-solid fa-sliders mr-2"></i>Open Admin HQ
+          </button>
+        </div>`;
+    }
+
+    /* ============================================================================
+       7. TAB 1: BROADCAST HUB (CHAMPION BANNER + LEAGUE LEADER CARDS)
+       ============================================================================ */
+    function renderHubPage(season) {
+      if (!season || !season.teams.length) return renderEmptyPrompt();
+      const champInfo = getLatestChampion();
+      const standings = computeStandings(season, 'regular');
+      const { skaters, goalies } = computePlayerStats({ scope: 'season', seasonId: season.id, phase: 'regular' });
+
+      const topPts = [...skaters].sort((a, b) => b.pts - a.pts || b.g - a.g)[0];
+      const topG = [...skaters].sort((a, b) => b.g - a.g || b.pts - a.pts)[0];
+      const topA = [...skaters].sort((a, b) => b.a - a.a || b.pts - a.pts)[0];
+      const topPM = [...skaters].sort((a, b) => b.plusMinus - a.plusMinus || b.pts - a.pts)[0];
+      const activeG = goalies.filter(g => g.gp > 0);
+      const topGAA = [...activeG].sort((a, b) => a.gaa - b.gaa || b.svPct - a.svPct)[0] || goalies[0];
+      const topSV = [...activeG].sort((a, b) => b.svPct - a.svPct || a.gaa - b.gaa)[0] || goalies[0];
+      const topW = [...goalies].sort((a, b) => b.w - a.w || a.gaa - b.gaa)[0];
+
+      const recentFinals = season.games.filter(g => g.status === 'final').slice(-4).reverse();
+      const upcoming = season.games.filter(g => g.status === 'scheduled').slice(0, 4);
+      const regGames = season.games.filter(g => g.phase === 'regular');
+      const regDone = regGames.filter(g => g.status === 'final').length;
+      const pct = regGames.length ? Math.round((regDone / regGames.length) * 100) : 0;
+
+      const leaderCard = (label, icon, p, val, sub) => !p ? '' : `
+        <div onclick="openPlayerModal('${p.playerId}')" class="broadcast-card rounded-2xl p-4 cursor-pointer relative overflow-hidden group">
+          <div class="absolute top-0 inset-x-0 h-1" style="background:linear-gradient(90deg, ${p.primaryColor}, ${p.secondaryColor || '#00d4ff'})"></div>
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-broadcast uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
+                <i class="fa-solid ${icon} text-ice-500"></i>${label}
+              </div>
+              <div class="font-broadcast font-bold text-lg text-white group-hover:text-ice-400 transition mt-1 leading-tight">${esc(p.name)}</div>
+              <div class="flex items-center gap-1.5 mt-1">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold text-white" style="background:${p.primaryColor}">${esc(p.teamAbbr)}</span>
+                <span class="text-xs text-slate-400 truncate max-w-[125px]">${esc(p.teamName)}</span>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="font-display text-3xl sm:text-4xl font-bold text-white leading-none">${val}</div>
+              <div class="text-[10px] font-broadcast uppercase tracking-wider text-ice-400 mt-1">${sub}</div>
+            </div>
+          </div>
+        </div>`;
+
+      return `
+        ${champInfo ? `
+          <div class="rounded-2xl p-4 sm:p-5 border border-gold-500/40 shadow-xl" style="background:linear-gradient(120deg, rgba(245,158,11,0.16) 0%, rgba(13,21,38,0.96) 50%, ${champInfo.champ.primaryColor}33 100%)">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-gold-500/20 border border-gold-400/50 flex items-center justify-center text-gold-400 text-2xl shrink-0">
+                  <i class="fa-solid fa-trophy"></i>
+                </div>
+                <div>
+                  <div class="text-xs font-broadcast font-bold uppercase tracking-[0.2em] text-gold-400">
+                    ${champInfo.season.id === season.id ? 'HGNHL Season Champions' : `Reigning HGNHL Cup Champions • ${esc(champInfo.season.name)}`}
+                  </div>
+                  <div class="font-display text-2xl sm:text-3xl font-bold text-white uppercase mt-0.5">${esc(champInfo.champ.name)} (${esc(champInfo.champ.abbr)})</div>
+                </div>
+              </div>
+              <button onclick="switchTab('trophy')" class="px-4 py-2 rounded-xl bg-gold-500/20 hover:bg-gold-500/30 text-gold-300 border border-gold-400/40 font-broadcast font-bold text-xs uppercase tracking-wider self-start sm:self-auto">
+                <i class="fa-solid fa-award mr-1.5"></i>Trophy Room
+              </button>
+            </div>
+          </div>` : ''}
+
+        <div class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-broadcast font-bold uppercase tracking-wider ${season.status === 'active' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'}">
+                ${season.status === 'active' ? 'Active Broadcast' : 'Archived Season'}
+              </span>
+              <span class="text-xs text-slate-400">${season.teams.length} Teams &bull; Top ${season.settings.playoffTeams} Qualify &bull; ${season.settings.seriesLength === 1 ? 'Single-Elim' : `Best-of-${season.settings.seriesLength}`}</span>
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase text-white mt-1">${esc(season.name)}</h2>
+          </div>
+          <div class="w-full md:w-72">
+            <div class="flex justify-between text-xs font-broadcast uppercase tracking-wider text-slate-300 mb-1.5">
+              <span>Regular Season</span>
+              <span class="text-ice-400 font-bold">${regDone}/${regGames.length} Games (${pct}%)</span>
+            </div>
+            <div class="h-2.5 rounded-full bg-rink-950 border border-slate-800 overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-ice-600 to-ice-400 rounded-full" style="width:${pct}%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- League Leaders Player Cards -->
+        <section class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-xl sm:text-2xl uppercase text-white flex items-center gap-2">
+              <i class="fa-solid fa-bolt text-ice-500"></i>League Leaders Player Cards
+            </h3>
+            <button onclick="switchTab('players')" class="text-xs font-broadcast font-bold uppercase tracking-wider text-ice-400 hover:text-white">Full Leaderboards &rarr;</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            ${leaderCard('Points Leader', 'fa-star', topPts, topPts?.pts ?? 0, `${topPts?.g ?? 0}G • ${topPts?.a ?? 0}A`)}
+            ${leaderCard('Goals Leader', 'fa-bullseye', topG, topG?.g ?? 0, `${topG?.sog ?? 0} SOG`)}
+            ${leaderCard('Assists Leader', 'fa-handshake-angle', topA, topA?.a ?? 0, `${topA?.pts ?? 0} PTS`)}
+            ${leaderCard('Plus / Minus', 'fa-plus-minus', topPM, fmtPM(topPM?.plusMinus ?? 0), `${topPM?.gp ?? 0} GP`)}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            ${leaderCard('Goalie GAA Leader', 'fa-shield-halved', topGAA, fmtGAA(topGAA?.ga ?? 0, topGAA?.gp ?? 0), 'Goals Against / GP')}
+            ${leaderCard('Save % Leader', 'fa-hand', topSV, fmtSvPct(topSV?.sv ?? 0, topSV?.sa ?? 0), `${topSV?.sv ?? 0}/${topSV?.sa ?? 0} SV`)}
+            ${leaderCard('Goalie Wins', 'fa-medal', topW, topW?.w ?? 0, `${topW?.so ?? 0} Shutouts`)}
+          </div>
+        </section>
+
+        <!-- Recent Scores & Mini Standings -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 space-y-5">
+            <div class="glass-panel rounded-2xl p-4 sm:p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-display text-xl uppercase text-white">Latest Final Scores</h3>
+                <button onclick="switchTab('scoreboard')" class="text-xs font-broadcast font-bold uppercase text-ice-400 hover:text-white">Scoreboard &rarr;</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${recentFinals.length ? recentFinals.map(g => renderMiniGameCard(season, g)).join('') : '<p class="text-xs text-slate-400">No final scores yet.</p>'}
+              </div>
+            </div>
+            <div class="glass-panel rounded-2xl p-4 sm:p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-display text-xl uppercase text-white">Next Matchups</h3>
+                <button onclick="switchTab('schedule')" class="text-xs font-broadcast font-bold uppercase text-ice-400 hover:text-white">Schedule &amp; Bracket &rarr;</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${upcoming.length ? upcoming.map(g => renderMiniGameCard(season, g)).join('') : '<p class="text-xs text-emerald-300">All scheduled games completed!</p>'}
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 glass-panel rounded-2xl p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="font-display text-xl uppercase text-white">Standings Snapshot</h3>
+                <span class="text-[11px] text-slate-400">Gold cutline = Top ${season.settings.playoffTeams} Qualify</span>
+              </div>
+              <button onclick="switchTab('standings')" class="text-xs font-broadcast font-bold uppercase text-ice-400 hover:text-white">Full Table &rarr;</button>
+            </div>
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-800 text-[11px] font-broadcast uppercase text-slate-400">
+                  <th class="py-2">#</th><th class="py-2">Team</th><th class="py-2 text-center">GP</th><th class="py-2 text-center">W-L-OTL</th><th class="py-2 text-center">DIFF</th><th class="py-2 text-right text-ice-400">PTS</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/70">
+                ${standings.map((t, i) => `
+                  <tr class="${i + 1 === Number(season.settings.playoffTeams) && i + 1 < standings.length ? 'playoff-cutline' : ''} hover:bg-slate-800/40">
+                    <td class="py-2.5 pr-2 font-broadcast font-bold ${i < season.settings.playoffTeams ? 'text-gold-400' : 'text-slate-500'}">${i + 1}</td>
+                    <td class="py-2.5"><div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full" style="background:${t.primaryColor}"></span><span class="font-broadcast font-bold text-white">${esc(t.abbr)}</span><span class="text-xs text-slate-400 hidden sm:inline truncate max-w-[120px]">${esc(t.name)}</span></div></td>
+                    <td class="py-2.5 text-center text-slate-300">${t.gp}</td>
+                    <td class="py-2.5 text-center text-slate-300">${t.w}-${t.l}-${t.otl}</td>
+                    <td class="py-2.5 text-center ${t.diff > 0 ? 'text-emerald-400' : t.diff < 0 ? 'text-rose-400' : 'text-slate-400'}">${fmtPM(t.diff)}</td>
+                    <td class="py-2.5 text-right font-display text-lg font-bold text-ice-400">${t.pts}</td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    function renderMiniGameCard(season, g) {
+      const aw = getTeam(season, g.awayTeamId), hm = getTeam(season, g.homeTeamId);
+      if (!aw || !hm) return '';
+      const fin = g.status === 'final';
+      return `
+        <div onclick="openBoxScoreModal('${season.id}','${g.id}')" class="broadcast-card rounded-xl p-3.5 cursor-pointer space-y-2">
+          <div class="flex justify-between text-[11px] font-broadcast uppercase">
+            <span class="${g.phase === 'playoffs' ? 'text-gold-400 font-bold' : 'text-slate-400'}">${g.phase === 'playoffs' ? `Playoffs • G${g.seriesGameNum}` : `Round ${g.round} • #${g.gameNumber}`}</span>
+            <span class="px-2 py-0.5 rounded font-bold ${fin ? 'bg-ice-500/15 text-ice-400' : 'bg-slate-800 text-slate-300'}">${fin ? `FINAL${g.otType !== 'REG' ? ' (' + g.otType + ')' : ''}` : 'SCHEDULED'}</span>
+          </div>
+          <div class="flex items-center justify-between"><div class="flex items-center gap-2">${renderBadge(aw, 'xs')}<span class="font-broadcast font-bold text-sm text-white">${esc(aw.name)}</span></div><span class="font-display text-xl font-bold text-white">${fin ? g.awayScore : '-'}</span></div>
+          <div class="flex items-center justify-between"><div class="flex items-center gap-2">${renderBadge(hm, 'xs')}<span class="font-broadcast font-bold text-sm text-white">${esc(hm.name)}</span></div><span class="font-display text-xl font-bold text-white">${fin ? g.homeScore : '-'}</span></div>
+        </div>`;
+    }
+
+    /* ============================================================================
+       8. TAB 2: DEDICATED SCOREBOARD PAGE (GAME SCORES & BOX SCORES)
+       ============================================================================ */
+    function renderScoreboardPage(season) {
+      if (!season || !season.teams.length) return renderEmptyPrompt();
+      const recMap = Object.fromEntries(computeStandings(season, 'regular').map(t => [t.teamId, `${t.w}-${t.l}-${t.otl}`]));
+      const list = season.games.filter(g => {
+        if (uiState.sbPhase !== 'all' && g.phase !== uiState.sbPhase) return false;
+        if (uiState.sbStatus !== 'all' && g.status !== uiState.sbStatus) return false;
+        if (uiState.sbTeam !== 'all' && g.homeTeamId !== uiState.sbTeam && g.awayTeamId !== uiState.sbTeam) return false;
+        return true;
+      });
+      const ordered = uiState.sbStatus === 'final' ? [...list].reverse() : list;
+
+      return `
+        <div class="space-y-5">
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <div class="text-xs font-broadcast uppercase tracking-widest text-ice-500">Official Game Results &amp; Clickable Box Scores</div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase text-white mt-0.5">HGNHL Scoreboard</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <select onchange="uiState.sbPhase=this.value; renderAll();" class="bg-rink-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-broadcast uppercase text-white">
+                <option value="all" ${uiState.sbPhase === 'all' ? 'selected' : ''}>All Phases</option>
+                <option value="regular" ${uiState.sbPhase === 'regular' ? 'selected' : ''}>Regular Season</option>
+                <option value="playoffs" ${uiState.sbPhase === 'playoffs' ? 'selected' : ''}>Playoffs</option>
+              </select>
+              <select onchange="uiState.sbStatus=this.value; renderAll();" class="bg-rink-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-broadcast uppercase text-white">
+                <option value="all" ${uiState.sbStatus === 'all' ? 'selected' : ''}>All Games (${season.games.length})</option>
+                <option value="final" ${uiState.sbStatus === 'final' ? 'selected' : ''}>Final</option>
+                <option value="scheduled" ${uiState.sbStatus === 'scheduled' ? 'selected' : ''}>Upcoming</option>
+              </select>
+              <select onchange="uiState.sbTeam=this.value; renderAll();" class="bg-rink-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-broadcast uppercase text-white">
+                <option value="all">All Teams</option>
+                ${season.teams.map(t => `<option value="${t.id}" ${uiState.sbTeam === t.id ? 'selected' : ''}>${esc(t.name)} (${esc(t.abbr)})</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          ${!ordered.length ? `<div class="glass-panel rounded-2xl p-8 text-center text-slate-400">No games match these filters.</div>` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              ${ordered.map(g => {
+                const aw = getTeam(season, g.awayTeamId), hm = getTeam(season, g.homeTeamId);
+                if (!aw || !hm) return '';
+                const fin = g.status === 'final';
+                return `
+                  <div class="broadcast-card rounded-2xl overflow-hidden flex flex-col justify-between">
+                    <div class="h-1.5 flex"><div class="w-1/2" style="background:${aw.primaryColor}"></div><div class="w-1/2" style="background:${hm.primaryColor}"></div></div>
+                    <div class="p-4 space-y-3">
+                      <div class="flex justify-between text-xs font-broadcast uppercase">
+                        <span class="${g.phase === 'playoffs' ? 'text-gold-400 font-bold' : 'text-slate-400'}">${g.phase === 'playoffs' ? `Playoffs • Series Gm ${g.seriesGameNum}` : `Regular Season • Round ${g.round}`}</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${fin ? 'bg-ice-500/15 text-ice-400 border border-ice-500/30' : 'bg-slate-800 text-slate-300'}">${fin ? `FINAL${g.otType !== 'REG' ? ' (' + g.otType + ')' : ''}` : 'SCHEDULED'}</span>
+                      </div>
+                      <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                          <div class="flex items-center gap-3">${renderBadge(aw, 'md')}<div><div class="font-broadcast font-bold text-base text-white">${esc(aw.name)}</div><div class="text-[11px] text-slate-400">Away &bull; ${recMap[aw.id] || '0-0-0'}</div></div></div>
+                          <div class="font-display text-3xl font-bold text-white">${fin ? g.awayScore : '—'}</div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                          <div class="flex items-center gap-3">${renderBadge(hm, 'md')}<div><div class="font-broadcast font-bold text-base text-white">${esc(hm.name)}</div><div class="text-[11px] text-slate-400">Home &bull; ${recMap[hm.id] || '0-0-0'}</div></div></div>
+                          <div class="font-display text-3xl font-bold text-white">${fin ? g.homeScore : '—'}</div>
+                        </div>
+                      </div>
+                      <div class="pt-2 border-t border-slate-800 flex gap-2">
+                        <button onclick="openBoxScoreModal('${season.id}','${g.id}')" class="flex-1 py-2 rounded-xl bg-rink-800 hover:bg-rink-700 border border-slate-700 text-xs font-broadcast font-bold uppercase text-ice-400">
+                          <i class="fa-solid fa-table-list mr-1.5"></i>${fin ? 'Box Score' : 'Preview'}
+                        </button>
+                        ${uiState.adminUnlocked && season.status === 'active' ? `<button onclick="jumpToScorekeeper('${g.id}')" class="px-3 py-2 rounded-xl bg-gold-500/20 border border-gold-500/40 text-xs font-broadcast font-bold uppercase text-gold-300">${fin ? 'Edit' : 'Score'}</button>` : ''}
+                      </div>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>`}
+        </div>`;
+    }
+
+    /* ============================================================================
+       9. TAB 3: DEDICATED STANDINGS & SORTABLE TEAM STATS PAGE
+       ============================================================================ */
+    function toggleTeamSort(field) {
+      if (uiState.stSortField === field) {
+        uiState.stSortDir = uiState.stSortDir === 'desc' ? 'asc' : 'desc';
+      } else {
+        uiState.stSortField = field;
+        uiState.stSortDir = (field === 'ga' || field === 'gaGp' || field === 'l') ? 'asc' : 'desc';
+      }
+      renderAll();
+    }
+
+    function renderStandingsPage(season) {
+      if (!season || !season.teams.length) return renderEmptyPrompt();
+      const base = computeStandings(season, uiState.stPhase);
+      const dir = uiState.stSortDir === 'asc' ? 1 : -1;
+      const rows = uiState.stSortField === 'NHL_DEFAULT' ? base : [...base].sort((a, b) => {
+        const va = a[uiState.stSortField], vb = b[uiState.stSortField];
+        if (typeof va === 'string') return va.localeCompare(vb) * dir;
+        return (va - vb) * dir || (b.pts - a.pts);
+      });
+      const showCutline = uiState.stPhase === 'regular' && uiState.stSortField === 'NHL_DEFAULT';
+
+      const th = (f, lbl) => {
+        const act = uiState.stSortField === f;
+        return `<th onclick="toggleTeamSort('${f}')" class="sortable py-3 px-2.5 text-center whitespace-nowrap ${act ? 'text-ice-400 bg-ice-500/10' : ''}">${lbl}${act ? (uiState.stSortDir === 'desc' ? ' ▼' : ' ▲') : ''}</th>`;
+      };
+
+      return `
+        <div class="space-y-5">
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="text-xs font-broadcast uppercase tracking-widest text-ice-500">NHL Points (2 W • 1 OTL • 0 L) &amp; Sortable Team Rankings</div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase text-white mt-0.5">Standings &amp; Team Stats</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-xl bg-rink-950 p-1 border border-slate-800">
+                <button onclick="uiState.stPhase='regular'; renderAll();" class="px-3.5 py-1.5 rounded-lg text-xs font-broadcast font-bold uppercase ${uiState.stPhase === 'regular' ? 'bg-ice-500 text-rink-950' : 'text-slate-300'}">Regular Season</button>
+                <button onclick="uiState.stPhase='playoffs'; renderAll();" class="px-3.5 py-1.5 rounded-lg text-xs font-broadcast font-bold uppercase ${uiState.stPhase === 'playoffs' ? 'bg-gold-500 text-rink-950' : 'text-slate-300'}">Playoffs</button>
+              </div>
+              ${uiState.stSortField !== 'NHL_DEFAULT' ? `<button onclick="uiState.stSortField='NHL_DEFAULT'; renderAll();" class="px-3 py-1.5 rounded-xl bg-rink-800 border border-slate-700 text-xs font-broadcast font-bold uppercase text-ice-400">Reset NHL Sort</button>` : ''}
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-rink-950/90 border-b border-slate-800 text-[11px] font-broadcast uppercase text-slate-400">
+                    <th class="py-3 pl-4 pr-2">RK</th>
+                    <th onclick="toggleTeamSort('name')" class="sortable py-3 px-3">Team</th>
+                    ${th('gp','GP')}${th('w','W')}${th('l','L')}${th('otl','OTL')}${th('pts','PTS')}${th('ptsPct','PTS%')}
+                    ${th('gf','GF')}${th('ga','GA')}${th('diff','DIFF')}${th('gfGp','GF/GP')}${th('gaGp','GA/GP')}
+                    ${th('sog','SOG')}${th('hit','HIT')}${th('pim','PIM')}${th('strk','STRK')}
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/80">
+                  ${rows.map((t, idx) => {
+                    const qual = t.officialSeed <= Number(season.settings.playoffTeams);
+                    const cut = showCutline && idx + 1 === Number(season.settings.playoffTeams) && idx + 1 < rows.length;
+                    return `
+                      <tr class="${cut ? 'playoff-cutline' : ''} hover:bg-slate-800/40">
+                        <td class="py-3 pl-4 pr-2 font-broadcast font-bold"><span class="inline-flex items-center justify-center w-6 h-6 rounded text-xs ${qual ? 'bg-gold-500/20 text-gold-400 border border-gold-500/30' : 'bg-slate-800 text-slate-400'}">${idx + 1}</span></td>
+                        <td class="py-3 px-3 whitespace-nowrap"><div class="flex items-center gap-2.5">${renderBadge(t, 'sm')}<span class="font-broadcast font-bold text-white">${esc(t.name)}</span>${qual && uiState.stPhase === 'regular' ? `<span class="text-[10px] px-1.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Q#${t.officialSeed}</span>` : ''}</div></td>
+                        <td class="py-3 px-2.5 text-center">${t.gp}</td>
+                        <td class="py-3 px-2.5 text-center font-bold text-white">${t.w}</td>
+                        <td class="py-3 px-2.5 text-center">${t.l}</td>
+                        <td class="py-3 px-2.5 text-center">${t.otl}</td>
+                        <td class="py-3 px-2.5 text-center font-display text-lg font-bold text-ice-400 bg-ice-500/5">${t.pts}</td>
+                        <td class="py-3 px-2.5 text-center">${t.ptsPct.toFixed(3).replace(/^0/, '')}</td>
+                        <td class="py-3 px-2.5 text-center">${t.gf}</td>
+                        <td class="py-3 px-2.5 text-center">${t.ga}</td>
+                        <td class="py-3 px-2.5 text-center font-bold ${t.diff > 0 ? 'text-emerald-400' : t.diff < 0 ? 'text-rose-400' : 'text-slate-400'}">${fmtPM(t.diff)}</td>
+                        <td class="py-3 px-2.5 text-center">${t.gfGp.toFixed(2)}</td>
+                        <td class="py-3 px-2.5 text-center">${t.gaGp.toFixed(2)}</td>
+                        <td class="py-3 px-2.5 text-center">${t.sog}</td>
+                        <td class="py-3 px-2.5 text-center">${t.hit}</td>
+                        <td class="py-3 px-2.5 text-center">${t.pim}</td>
+                        <td class="py-3 px-2.5 text-center font-broadcast font-bold ${t.strk.startsWith('W') ? 'text-emerald-400' : 'text-slate-300'}">${t.strk}</td>
+                      </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+            <div class="px-4 py-3 bg-rink-950/70 border-t border-slate-800 text-xs text-slate-400 flex flex-wrap justify-between gap-2">
+              <span>Click any column header to dynamically sort &amp; rank teams 1..${rows.length}.</span>
+              <span>Default Tiebreakers: PTS &rarr; W &rarr; DIFF &rarr; GF &bull; <span class="text-gold-400">Dashed Gold Line = Playoff Cutline</span></span>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    /* ============================================================================
+       10. TAB 4: SCHEDULE & AUTOMATIC POSTSEASON BRACKET
+       ============================================================================ */
+    function renderSchedulePage(season) {
+      if (!season || !season.teams.length) return renderEmptyPrompt();
+      const regGames = season.games.filter(g => g.phase === 'regular');
+      const byRound = {};
+      regGames.forEach(g => { (byRound[g.round] = byRound[g.round] || []).push(g); });
+
+      return `
+        <div class="space-y-6">
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="text-xs font-broadcast uppercase tracking-widest text-ice-500">Top ${season.settings.playoffTeams} Qualify &bull; ${season.settings.seriesLength === 1 ? 'Single-Elimination' : `Best-of-${season.settings.seriesLength} Series`}</div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase text-white mt-0.5">Schedule &amp; Postseason Bracket</h2>
+            </div>
+            <div class="inline-flex rounded-xl bg-rink-950 p-1 border border-slate-800 self-start">
+              <button onclick="uiState.schedView='both'; renderAll();" class="px-3 py-1.5 rounded-lg text-xs font-broadcast font-bold uppercase ${uiState.schedView === 'both' ? 'bg-ice-500 text-rink-950' : 'text-slate-300'}">Both</button>
+              <button onclick="uiState.schedView='playoffs'; renderAll();" class="px-3 py-1.5 rounded-lg text-xs font-broadcast font-bold uppercase ${uiState.schedView === 'playoffs' ? 'bg-gold-500 text-rink-950' : 'text-slate-300'}">Playoffs</button>
+              <button onclick="uiState.schedView='schedule'; renderAll();" class="px-3 py-1.5 rounded-lg text-xs font-broadcast font-bold uppercase ${uiState.schedView === 'schedule' ? 'bg-ice-500 text-rink-950' : 'text-slate-300'}">Regular Season</button>
+            </div>
+          </div>
+
+          ${uiState.schedView !== 'schedule' ? renderBracketBlock(season) : ''}
+
+          ${uiState.schedView !== 'playoffs' ? `
+            <div class="space-y-4">
+              <h3 class="font-display text-2xl uppercase text-white">Regular Season Schedule (${regGames.length} Games &bull; ${season.settings.meetingsPerOpponent}x vs Each Opponent)</h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${Object.entries(byRound).map(([rd, gms]) => `
+                  <div class="glass-panel rounded-2xl p-4 space-y-2.5">
+                    <div class="flex justify-between border-b border-slate-800 pb-2 text-xs font-broadcast uppercase">
+                      <span class="text-white font-bold">Round ${rd}</span>
+                      <span class="${gms.every(x => x.status === 'final') ? 'text-emerald-400' : 'text-slate-400'}">${gms.every(x => x.status === 'final') ? 'Completed' : 'Scheduled'}</span>
+                    </div>
+                    ${gms.map(g => {
+                      const aw = getTeam(season, g.awayTeamId), hm = getTeam(season, g.homeTeamId);
+                      if (!aw || !hm) return '';
+                      const fin = g.status === 'final';
+                      return `
+                        <div onclick="openBoxScoreModal('${season.id}','${g.id}')" class="flex items-center justify-between p-2.5 rounded-xl bg-rink-900/90 hover:bg-rink-800 border border-slate-800 cursor-pointer">
+                          <div class="flex items-center gap-2">${renderBadge(aw, 'xs')}<span class="font-broadcast font-bold text-sm text-white">${esc(aw.abbr)}</span><span class="text-slate-500 text-xs">@</span>${renderBadge(hm, 'xs')}<span class="font-broadcast font-bold text-sm text-white">${esc(hm.abbr)}</span></div>
+                          <div class="text-xs font-broadcast font-bold ${fin ? 'text-ice-400' : 'text-slate-400'}">${fin ? `${g.awayScore} - ${g.homeScore} FINAL${g.otType !== 'REG' ? ' (' + g.otType + ')' : ''}` : `Gm #${g.gameNumber}`}</div>
+                        </div>`;
+                    }).join('')}
+                  </div>`).join('')}
+              </div>
+            </div>` : ''}
+        </div>`;
+    }
+
+    function renderBracketBlock(season) {
+      if (season.playoffs?.started) {
+        const champ = season.playoffs.championTeamId ? getTeam(season, season.playoffs.championTeamId) : null;
+        return `
+          <section class="glass-panel rounded-2xl p-5 space-y-5 border border-gold-500/30">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-broadcast font-bold uppercase bg-gold-500/20 text-gold-300 border border-gold-500/40">Official Postseason Tournament</span>
+                <h3 class="font-display text-2xl sm:text-3xl uppercase text-white mt-1">HGNHL Cup Playoff Bracket</h3>
+              </div>
+              ${champ ? `<div class="flex items-center gap-3 px-4 py-2 rounded-xl bg-gold-500/15 border border-gold-400/50"><i class="fa-solid fa-trophy text-gold-400 text-xl"></i><div><div class="text-[10px] font-broadcast uppercase text-gold-300">HGNHL Cup Champion</div><div class="font-display text-xl font-bold text-white">${esc(champ.name)}</div></div></div>` : ''}
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-${Math.max(1, season.playoffs.rounds.length)} gap-5">
+              ${season.playoffs.rounds.map(rd => `
+                <div class="space-y-4">
+                  <div class="text-center py-2 rounded-xl bg-rink-950 border border-slate-800 font-broadcast font-bold uppercase tracking-widest text-xs text-gold-400">${esc(rd.name)}</div>
+                  ${rd.series.map(ser => {
+                    const hi = getTeam(season, ser.highTeamId), lo = getTeam(season, ser.lowTeamId);
+                    if (!hi || !lo) return '';
+                    const games = ser.gameIds.map(id => season.games.find(x => x.id === id)).filter(Boolean).filter(g => !ser.winnerTeamId || g.status === 'final');
+                    return `
+                      <div class="broadcast-card rounded-2xl p-4 space-y-3 border ${ser.winnerTeamId ? 'border-gold-500/40' : 'border-slate-700'}">
+                        <div class="flex justify-between text-xs font-broadcast uppercase">
+                          <span class="text-slate-400">${season.settings.seriesLength === 1 ? 'Single-Elim' : `Best-of-${season.settings.seriesLength}`}</span>
+                          <span class="font-bold text-gold-400">${ser.winnerTeamId ? `${(ser.winnerTeamId === hi.id ? hi : lo).abbr} Wins ${Math.max(ser.highWins, ser.lowWins)}-${Math.min(ser.highWins, ser.lowWins)}` : `Series ${ser.highWins}-${ser.lowWins}`}</span>
+                        </div>
+                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-rink-950 border ${ser.winnerTeamId === hi.id ? 'border-gold-500/50' : 'border-slate-800'}">
+                          <div class="flex items-center gap-2"><span class="text-xs font-bold text-gold-400">#${ser.highSeed}</span>${renderBadge(hi, 'sm')}<span class="font-broadcast font-bold text-white">${esc(hi.name)}</span></div>
+                          <span class="font-display text-2xl font-bold text-white">${ser.highWins}</span>
+                        </div>
+                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-rink-950 border ${ser.winnerTeamId === lo.id ? 'border-gold-500/50' : 'border-slate-800'}">
+                          <div class="flex items-center gap-2"><span class="text-xs font-bold text-slate-400">#${ser.lowSeed}</span>${renderBadge(lo, 'sm')}<span class="font-broadcast font-bold text-white">${esc(lo.name)}</span></div>
+                          <span class="font-display text-2xl font-bold text-white">${ser.lowWins}</span>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-800">
+                          ${games.map(gm => {
+                            const ga = getTeam(season, gm.awayTeamId), gh = getTeam(season, gm.homeTeamId);
+                            return `<button onclick="openBoxScoreModal('${season.id}','${gm.id}')" class="px-2 py-1 rounded text-[11px] font-broadcast font-bold border ${gm.status === 'final' ? 'bg-rink-800 border-ice-500/40 text-white' : 'bg-rink-950 border-slate-800 text-slate-400'}">G${gm.seriesGameNum}: ${gm.status === 'final' ? `${ga.abbr} ${gm.awayScore}-${gm.homeScore} ${gh.abbr}` : `${ga.abbr}@${gh.abbr}`}</button>`;
+                          }).join('')}
+                        </div>
+                      </div>`;
+                  }).join('')}
+                </div>`).join('')}
+            </div>
+          </section>`;
+      }
+
+      const proj = getProjectedBracket(season);
+      if (!proj) return '';
+      return `
+        <section class="glass-panel rounded-2xl p-5 space-y-4 border border-ice-500/30">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-broadcast font-bold uppercase bg-ice-500/15 text-ice-400 border border-ice-500/30">Live Projected Bracket &bull; Based on Current Standings</span>
+              <h3 class="font-display text-2xl uppercase text-white mt-1">${esc(proj.title)}</h3>
+            </div>
+            ${uiState.adminUnlocked && season.status === 'active' ? `<button onclick="adminStartPlayoffsNow()" class="px-4 py-2 rounded-xl bg-gold-500 text-rink-950 font-broadcast font-bold text-xs uppercase tracking-wider"><i class="fa-solid fa-play mr-1"></i>Start Official Playoffs Now</button>` : `<span class="text-xs text-slate-400">Auto-activates once all regular-season games are final.</span>`}
+          </div>
+          ${proj.byes.length ? `<div class="flex flex-wrap gap-2">${proj.byes.map(b => `<div class="px-3 py-1.5 rounded-xl bg-rink-950 border border-gold-500/30 text-xs flex items-center gap-2"><span class="text-gold-400 font-bold">BYE #${b.seed}</span>${renderBadge(b.team, 'xs')}<span class="font-bold text-white">${esc(b.team.name)}</span></div>`).join('')}</div>` : ''}
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${proj.pairs.map(([hs, h, ls, l]) => `
+              <div class="broadcast-card rounded-xl p-4 space-y-2">
+                <div class="text-[11px] font-broadcast uppercase text-ice-400 flex justify-between"><span>Projected Matchup</span><span>#${hs} vs #${ls}</span></div>
+                <div class="flex items-center justify-between p-2 rounded-lg bg-rink-950"><div class="flex items-center gap-2.5"><span class="text-xs font-bold text-gold-400">#${hs}</span>${renderBadge(h, 'sm')}<span class="font-broadcast font-bold text-white">${esc(h.name)}</span></div><span class="text-xs text-slate-400">${h.pts} PTS</span></div>
+                <div class="flex items-center justify-between p-2 rounded-lg bg-rink-950"><div class="flex items-center gap-2.5"><span class="text-xs font-bold text-slate-400">#${ls}</span>${renderBadge(l, 'sm')}<span class="font-broadcast font-bold text-white">${esc(l.name)}</span></div><span class="text-xs text-slate-400">${l.pts} PTS</span></div>
+              </div>`).join('')}
+          </div>
+        </section>`;
+    }
+
+    /* ============================================================================
+       11. TAB 5: TEAMS & ROSTERS (MAX 5 SKATERS + 1 GOALIE)
+       ============================================================================ */
+    function renderTeamsPage(season) {
+      if (!season || !season.teams.length) return renderEmptyPrompt();
+      const stMap = Object.fromEntries(computeStandings(season, 'regular').map(t => [t.teamId, t]));
+      const { skaters, goalies } = computePlayerStats({ scope: 'season', seasonId: season.id, phase: 'regular' });
+      const skMap = Object.fromEntries(skaters.map(s => [s.playerId, s]));
+      const glMap = Object.fromEntries(goalies.map(g => [g.playerId, g]));
+
+      return `
+        <div class="space-y-5">
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-broadcast uppercase tracking-widest text-ice-500">6-Player Max Roster Format &bull; 5 Skaters + 1 Goalie</div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase text-white mt-0.5">Teams &amp; Rosters</h2>
+            </div>
+            ${uiState.adminUnlocked && season.status === 'active' ? `<button onclick="uiState.adminSubTab='teams'; switchTab('admin');" class="px-4 py-2 rounded-xl bg-gold-500/20 border border-gold-500/40 text-gold-300 font-broadcast font-bold text-xs uppercase"><i class="fa-solid fa-users-gear mr-1.5"></i>Manage Teams</button>` : ''}
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            ${season.teams.map(t => {
+              const st = stMap[t.id];
+              const sks = t.roster.filter(r => r.role === 'Skater');
+              const gls = t.roster.filter(r => r.role === 'Goalie');
+              return `
+                <div class="broadcast-card rounded-2xl overflow-hidden">
+                  <div class="p-4 border-b border-slate-800 flex items-center justify-between" style="background:linear-gradient(125deg, ${t.primaryColor}33 0%, ${t.secondaryColor}44 55%, #090f1d 100%)">
+                    <div class="flex items-center gap-3.5">
+                      ${renderBadge(t, 'lg')}
+                      <div>
+                        <div class="text-xs font-broadcast uppercase text-ice-400">Seed #${st?.officialSeed || '-'} &bull; ${st ? `${st.w}-${st.l}-${st.otl} (${st.pts} PTS)` : '0-0-0'}</div>
+                        <h3 class="font-display text-2xl font-bold uppercase text-white">${esc(t.name)}</h3>
+                      </div>
+                    </div>
+                    <div class="text-right text-xs font-broadcast uppercase">
+                      <span class="px-2.5 py-1 rounded-lg bg-rink-950/80 border border-slate-700 text-white font-bold">${t.roster.length}/6 Players</span>
+                      <div class="text-[11px] text-slate-400 mt-1">${sks.length}/5 SKT &bull; ${gls.length}/1 G</div>
+                    </div>
+                  </div>
+                  <div class="p-4 space-y-3">
+                    <div class="text-[11px] font-broadcast font-bold uppercase tracking-widest text-slate-400">Skaters (${sks.length}/5)</div>
+                    <div class="space-y-1.5">
+                      ${sks.length ? sks.map(p => {
+                        const s = skMap[p.playerId] || { gp: 0, g: 0, a: 0, pts: 0 };
+                        return `<div onclick="openPlayerModal('${p.playerId}')" class="flex items-center justify-between p-2.5 rounded-xl bg-rink-950/80 hover:bg-rink-800 border border-slate-800 cursor-pointer"><span class="font-broadcast font-bold text-white">${esc(p.name)}</span><div class="flex gap-3 text-xs"><span class="text-slate-400">${s.gp} GP</span><span><strong>${s.g}</strong>G</span><span><strong>${s.a}</strong>A</span><span class="text-ice-400 font-bold">${s.pts} PTS</span></div></div>`;
+                      }).join('') : '<div class="text-xs text-slate-500">No skaters added.</div>'}
+                    </div>
+                    <div class="text-[11px] font-broadcast font-bold uppercase tracking-widest text-gold-400 pt-1">Goalie (${gls.length}/1)</div>
+                    ${gls.length ? gls.map(p => {
+                      const g = glMap[p.playerId] || { gp: 0, w: 0, l: 0, otl: 0, ga: 0, sv: 0, sa: 0 };
+                      return `<div onclick="openPlayerModal('${p.playerId}')" class="flex items-center justify-between p-2.5 rounded-xl bg-rink-950/80 hover:bg-rink-800 border border-gold-500/30 cursor-pointer"><span class="font-broadcast font-bold text-white">${esc(p.name)}</span><div class="flex gap-3 text-xs"><span class="text-slate-300">${g.w}-${g.l}-${g.otl}</span><span><strong>${fmtGAA(g.ga, g.gp)}</strong> GAA</span><span class="text-gold-400 font-bold">${fmtSvPct(g.sv, g.sa)} SV%</span></div></div>`;
+                    }).join('') : '<div class="text-xs text-slate-500">No goalie added.</div>'}
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+    }
+
+    /* ============================================================================
+       12. TAB 6: PLAYER STATS & ALL-TIME CAREER LEADERBOARDS
+       ============================================================================ */
+    function switchPlayerRole(role) {
+      uiState.plRole = role;
+      uiState.plSortField = role === 'Skater' ? 'pts' : 'w';
+      uiState.plSortDir = 'desc';
+      renderAll();
+    }
+
+    function togglePlayerSort(field) {
+      if (uiState.plSortField === field) {
+        uiState.plSortDir = uiState.plSortDir === 'desc' ? 'asc' : 'desc';
+      } else {
+        uiState.plSortField = field;
+        uiState.plSortDir = (field === 'gaa' || field === 'ga' || field === 'l') ? 'asc' : 'desc';
+      }
+      renderAll();
+    }
+
+    function renderPlayersPage(season) {
+      const isCareer = uiState.plScope === 'career';
+      const targetId = (!isCareer && uiState.plScope !== 'current') ? uiState.plScope : season?.id;
+      const { skaters, goalies } = computePlayerStats({ scope: isCareer ? 'career' : 'season', seasonId: targetId, phase: uiState.plPhase });
+      const pool = uiState.plRole === 'Skater' ? skaters : goalies;
+      const q = uiState.plSearch.trim().toLowerCase();
+
+      const list = pool.filter(p => {
+        if (uiState.plTeam !== 'all' && p.teamId !== uiState.plTeam) return false;
+        if (q && !p.name.toLowerCase().includes(q) && !p.teamAbbr.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const f = uiState.plSortField, dir = uiState.plSortDir === 'asc' ? 1 : -1;
+      list.sort((a, b) => {
+        if (uiState.plRole === 'Goalie' && f === 'gaa') {
+          if (a.gp === 0 && b.gp > 0) return 1;
+          if (b.gp === 0 && a.gp > 0) return -1;
+        }
+        const va = a[f] ?? 0, vb = b[f] ?? 0;
+        if (typeof va === 'string') return va.localeCompare(vb) * dir;
+        return (va - vb) * dir || (uiState.plRole === 'Skater' ? (b.pts - a.pts || b.g - a.g) : (b.w - a.w || a.gaa - b.gaa));
+      });
+
+      const pTh = (field, lbl) => {
+        const act = uiState.plSortField === field;
+        return `<th onclick="togglePlayerSort('${field}')" class="sortable py-3 px-2.5 text-center whitespace-nowrap ${act ? 'text-ice-400 bg-ice-500/10' : ''}">${lbl}${act ? (uiState.plSortDir === 'desc' ? ' ▼' : ' ▲') : ''}</th>`;
+      };
+
+      const teamsForDropdown = isCareer
+        ? Object.values(Object.fromEntries(leagueData.seasons.flatMap(s => s.teams).map(t => [t.id, t])))
+        : (leagueData.seasons.find(s => s.id === targetId)?.teams || []);
+
+      return `
+        <div class="space-y-5">
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-broadcast uppercase tracking-widest text-ice-500">Sortable Stat Rankings &amp; Clickable Player Cards</div>
+                <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase text-white mt-0.5">Player Stats &amp; Leaderboards</h2>
+              </div>
+              <div class="inline-flex rounded-xl bg-rink-950 p-1 border border-slate-800 self-start">
+                <button onclick="switchPlayerRole('Skater')" class="px-4 py-2 rounded-lg text-xs font-broadcast font-bold uppercase ${uiState.plRole === 'Skater' ? 'bg-ice-500 text-rink-950' : 'text-slate-300'}">Skaters</button>
+                <button onclick="switchPlayerRole('Goalie')" class="px-4 py-2 rounded-lg text-xs font-broadcast font-bold uppercase ${uiState.plRole === 'Goalie' ? 'bg-gold-500 text-rink-950' : 'text-slate-300'}">Goalies</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-2 border-t border-slate-800">
+              <select onchange="uiState.plScope=this.value; renderAll();" class="bg-rink-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-broadcast uppercase text-white">
+                <option value="current" ${uiState.plScope === 'current' ? 'selected' : ''}>Viewing Season (${esc(season?.name || '')})</option>
+                <option value="career" ${uiState.plScope === 'career' ? 'selected' : ''}>★ All-Time HGNHL Career</option>
+                ${leagueData.seasons.map(s => `<option value="${s.id}" ${uiState.plScope === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
+              </select>
+              <select onchange="uiState.plPhase=this.value; renderAll();" class="bg-rink-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-broadcast uppercase text-white">
+                <option value="regular" ${uiState.plPhase === 'regular' ? 'selected' : ''}>Regular Season</option>
+                <option value="playoffs" ${uiState.plPhase === 'playoffs' ? 'selected' : ''}>Playoffs Only</option>
+                <option value="combined" ${uiState.plPhase === 'combined' ? 'selected' : ''}>Combined (Reg + Playoffs)</option>
+              </select>
+              <select onchange="uiState.plTeam=this.value; renderAll();" class="bg-rink-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-broadcast uppercase text-white">
+                <option value="all">All Teams</option>
+                ${teamsForDropdown.map(t => `<option value="${t.id}" ${uiState.plTeam === t.id ? 'selected' : ''}>${esc(t.name)} (${esc(t.abbr)})</option>`).join('')}
+              </select>
+              <input type="text" value="${esc(uiState.plSearch)}" oninput="uiState.plSearch=this.value; renderAll();" placeholder="Search player name..." class="bg-rink-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-ice-500" />
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+              ${uiState.plRole === 'Skater' ? `
+                <table class="w-full text-left text-xs sm:text-sm">
+                  <thead>
+                    <tr class="bg-rink-950/90 border-b border-slate-800 text-[11px] font-broadcast uppercase text-slate-400">
+                      <th class="py-3 pl-4 pr-2">RK</th>
+                      <th onclick="togglePlayerSort('name')" class="sortable py-3 px-3">Skater</th>
+                      <th class="py-3 px-2">Team</th>
+                      ${isCareer ? '<th class="py-3 px-2 text-center">SZNs</th>' : ''}
+                      ${pTh('gp','GP')}${pTh('g','G')}${pTh('a','A')}${pTh('pts','PTS')}${pTh('plusMinus','+/-')}
+                      ${pTh('pim','PIM')}${pTh('sog','SOG')}${pTh('shPct','S%')}${pTh('hit','HIT')}${pTh('ptsGp','P/GP')}
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-800/80">
+                    ${list.map((p, i) => `
+                      <tr onclick="openPlayerModal('${p.playerId}')" class="hover:bg-slate-800/50 cursor-pointer">
+                        <td class="py-3 pl-4 pr-2 font-broadcast font-bold ${i < 3 ? 'text-gold-400' : 'text-slate-400'}">#${i + 1}</td>
+                        <td class="py-3 px-3 font-broadcast font-bold text-white">${esc(p.name)}</td>
+                        <td class="py-3 px-2"><span class="px-2 py-0.5 rounded text-xs font-broadcast font-bold text-white" style="background:${p.primaryColor}">${esc(p.teamAbbr)}</span></td>
+                        ${isCareer ? `<td class="py-3 px-2 text-center text-slate-400">${p.seasonsCount}</td>` : ''}
+                        <td class="py-3 px-2.5 text-center">${p.gp}</td>
+                        <td class="py-3 px-2.5 text-center font-bold text-white">${p.g}</td>
+                        <td class="py-3 px-2.5 text-center">${p.a}</td>
+                        <td class="py-3 px-2.5 text-center font-display text-lg font-bold text-ice-400 bg-ice-500/5">${p.pts}</td>
+                        <td class="py-3 px-2.5 text-center font-semibold ${p.plusMinus > 0 ? 'text-emerald-400' : p.plusMinus < 0 ? 'text-rose-400' : 'text-slate-400'}">${fmtPM(p.plusMinus)}</td>
+                        <td class="py-3 px-2.5 text-center">${p.pim}</td>
+                        <td class="py-3 px-2.5 text-center">${p.sog}</td>
+                        <td class="py-3 px-2.5 text-center">${p.shPct.toFixed(1)}%</td>
+                        <td class="py-3 px-2.5 text-center">${p.hit}</td>
+                        <td class="py-3 px-2.5 text-center">${p.ptsGp.toFixed(2)}</td>
+                      </tr>`).join('')}
+                  </tbody>
+                </table>` : `
+                <table class="w-full text-left text-xs sm:text-sm">
+                  <thead>
+                    <tr class="bg-rink-950/90 border-b border-slate-800 text-[11px] font-broadcast uppercase text-slate-400">
+                      <th class="py-3 pl-4 pr-2">RK</th>
+                      <th onclick="togglePlayerSort('name')" class="sortable py-3 px-3">Goalie</th>
+                      <th class="py-3 px-2">Team</th>
+                      ${isCareer ? '<th class="py-3 px-2 text-center">SZNs</th>' : ''}
+                      ${pTh('gp','GP')}${pTh('w','W')}${pTh('l','L')}${pTh('otl','OTL')}
+                      ${pTh('sa','SA')}${pTh('sv','SV')}${pTh('ga','GA')}${pTh('svPct','SV%')}${pTh('gaa','GAA')}${pTh('so','SO')}
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-800/80">
+                    ${list.map((g, i) => `
+                      <tr onclick="openPlayerModal('${g.playerId}')" class="hover:bg-slate-800/50 cursor-pointer">
+                        <td class="py-3 pl-4 pr-2 font-broadcast font-bold ${i < 3 ? 'text-gold-400' : 'text-slate-400'}">#${i + 1}</td>
+                        <td class="py-3 px-3 font-broadcast font-bold text-white">${esc(g.name)}</td>
+                        <td class="py-3 px-2"><span class="px-2 py-0.5 rounded text-xs font-broadcast font-bold text-white" style="background:${g.primaryColor}">${esc(g.teamAbbr)}</span></td>
+                        ${isCareer ? `<td class="py-3 px-2 text-center text-slate-400">${g.seasonsCount}</td>` : ''}
+                        <td class="py-3 px-2.5 text-center">${g.gp}</td>
+                        <td class="py-3 px-2.5 text-center font-display text-lg font-bold text-gold-400 bg-gold-500/5">${g.w}</td>
+                        <td class="py-3 px-2.5 text-center">${g.l}</td>
+                        <td class="py-3 px-2.5 text-center">${g.otl}</td>
+                        <td class="py-3 px-2.5 text-center">${g.sa}</td>
+                        <td class="py-3 px-2.5 text-center">${g.sv}</td>
+                        <td class="py-3 px-2.5 text-center">${g.ga}</td>
+                        <td class="py-3 px-2.5 text-center font-bold text-ice-400">${fmtSvPct(g.sv, g.sa)}</td>
+                        <td class="py-3 px-2.5 text-center font-bold text-white">${fmtGAA(g.ga, g.gp)}</td>
+                        <td class="py-3 px-2.5 text-center font-bold text-emerald-400">${g.so}</td>
+                      </tr>`).join('')}
+                  </tbody>
+                </table>`}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    /* ============================================================================
+       13. TAB 7: TROPHY ROOM & ARCHIVED SEASONS VIEWER
+       ============================================================================ */
+    function renderTrophyRoomPage() {
+      const banners = leagueData.seasons.filter(s => s.status === 'archived' || s.playoffs?.completed);
+      return `
+        <div class="space-y-6">
+          <div class="glass-panel rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-broadcast uppercase tracking-widest text-gold-400">Championship Rafters &amp; Historical Archives</div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase text-white mt-0.5">HGNHL Trophy Room</h2>
+            </div>
+            <button onclick="uiState.plScope='career'; switchTab('players');" class="px-4 py-2 rounded-xl bg-ice-500/15 border border-ice-500/40 text-ice-400 font-broadcast font-bold text-xs uppercase">
+              <i class="fa-solid fa-infinity mr-1.5"></i>All-Time Career Stats
+            </button>
+          </div>
+
+          ${!banners.length ? `
+            <div class="glass-panel rounded-2xl p-10 text-center space-y-2">
+              <i class="fa-solid fa-trophy text-4xl text-gold-400/50"></i>
+              <h3 class="font-display text-2xl uppercase text-white">No Championship Banners Raised Yet</h3>
+              <p class="text-sm text-slate-400">Complete a postseason tournament or archive a season in Admin HQ to raise a banner to the rafters.</p>
+            </div>` : `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              ${[...banners].reverse().map(s => {
+                const champ = getTeam(s, s.playoffs?.championTeamId) || computeStandings(s, 'regular')[0];
+                const runner = getTeam(s, s.playoffs?.runnerUpTeamId);
+                const { skaters, goalies } = computePlayerStats({ scope: 'season', seasonId: s.id, phase: 'combined' });
+                const mvp = [...skaters].sort((a, b) => b.pts - a.pts || b.g - a.g)[0];
+                const topG = [...goalies].filter(g => g.gp > 0).sort((a, b) => b.w - a.w || a.gaa - b.gaa)[0];
+                return `
+                  <div class="flex flex-col items-center">
+                    <div class="w-full h-2.5 rounded-full bg-gradient-to-r from-slate-700 via-slate-300 to-slate-700"></div>
+                    <div class="w-[94%] rafter-banner p-6 pb-12 text-center shadow-2xl border-x-2 border-b-2 border-gold-400/60 space-y-4" style="background:linear-gradient(180deg, ${champ?.primaryColor || '#1e293b'}dd 0%, ${champ?.secondaryColor || '#090d16'}f5 60%, #070b14 100%)">
+                      <div class="text-[11px] font-broadcast font-bold uppercase tracking-[0.22em] text-gold-300">HGNHL CUP CHAMPIONS</div>
+                      <div class="w-14 h-14 rounded-2xl mx-auto bg-black/35 border-2 border-gold-400 flex items-center justify-center text-gold-400 text-2xl"><i class="fa-solid fa-trophy"></i></div>
+                      <div>
+                        <div class="font-display text-2xl font-bold uppercase text-white">${esc(champ?.name || 'Archived Season')}</div>
+                        <div class="text-xs font-broadcast uppercase tracking-widest text-slate-200 mt-1">${esc(s.name)}</div>
+                      </div>
+                      <div class="bg-rink-950/80 rounded-xl p-3 text-left text-xs space-y-1.5 border border-white/10">
+                        ${runner ? `<div class="flex justify-between"><span class="text-slate-400">Runner-Up:</span><span class="text-white font-semibold">${esc(runner.name)}</span></div>` : ''}
+                        ${mvp ? `<div class="flex justify-between"><span class="text-slate-400">MVP / Points:</span><span class="text-ice-400 font-semibold">${esc(mvp.name)} (${mvp.pts} PTS)</span></div>` : ''}
+                        ${topG ? `<div class="flex justify-between"><span class="text-slate-400">Top Goalie:</span><span class="text-gold-400 font-semibold">${esc(topG.name)} (${fmtGAA(topG.ga, topG.gp)} GAA)</span></div>` : ''}
+                      </div>
+                      <button onclick="uiState.viewingSeasonId='${s.id}'; switchTab('hub');" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-rink-950 font-broadcast font-bold text-xs uppercase tracking-wider">
+                        View Archived Season
+                      </button>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>`}
+        </div>`;
+    }
+
+    /* ============================================================================
+       14. BOX SCORE MODAL & CLICKABLE PLAYER CARD MODAL
+       ============================================================================ */
+    function openBoxScoreModal(seasonId, gameId) {
+      const season = leagueData.seasons.find(s => s.id === seasonId) || getViewingSeason();
+      const g = season?.games.find(x => x.id === gameId);
+      if (!season || !g) return;
+      const aw = getTeam(season, g.awayTeamId), hm = getTeam(season, g.homeTeamId);
+      if (!aw || !hm) return;
+      const fin = g.status === 'final';
+
+      const sideTable = (team, isHome) => {
+        const sks = team.roster.filter(r => r.role === 'Skater');
+        const gls = team.roster.filter(r => r.role === 'Goalie');
+        const won = fin && (isHome ? g.homeScore > g.awayScore : g.awayScore > g.homeScore);
+        const oppGoals = isHome ? g.awayScore : g.homeScore;
+        return `
+          <div class="space-y-3">
+            <div class="flex items-center gap-2.5 border-b border-slate-800 pb-2">${renderBadge(team, 'sm')}<h4 class="font-display text-xl uppercase text-white">${esc(team.name)}</h4></div>
+            <table class="w-full text-left text-xs">
+              <thead><tr class="text-[10px] font-broadcast uppercase text-slate-400 border-b border-slate-800"><th class="py-1.5">Skater</th><th class="text-center">G</th><th class="text-center">A</th><th class="text-center text-ice-400">PTS</th><th class="text-center">+/-</th><th class="text-center">PIM</th><th class="text-center">SOG</th><th class="text-center">HIT</th></tr></thead>
+              <tbody class="divide-y divide-slate-800/60">
+                ${sks.map(p => {
+                  const st = g.skaterStats?.[p.playerId];
+                  const pl = fin && st?.played;
+                  return `<tr onclick="openPlayerModal('${p.playerId}')" class="hover:bg-slate-800/40 cursor-pointer"><td class="py-2 text-white font-medium">${esc(p.name)}</td><td class="text-center">${pl ? st.g || 0 : '-'}</td><td class="text-center">${pl ? st.a || 0 : '-'}</td><td class="text-center font-bold text-ice-400">${pl ? (st.g || 0) + (st.a || 0) : '-'}</td><td class="text-center">${pl ? fmtPM(st.plusMinus) : '-'}</td><td class="text-center">${pl ? st.pim || 0 : '-'}</td><td class="text-center">${pl ? st.sog || 0 : '-'}</td><td class="text-center">${pl ? st.hit || 0 : '-'}</td></tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+            <div class="bg-rink-950/80 rounded-xl p-3 border border-slate-800 text-xs">
+              <div class="text-[10px] font-broadcast uppercase text-gold-400 mb-1">Goaltending</div>
+              ${gls.map(gl => {
+                const gst = g.goalieStats?.[gl.playerId];
+                const pl = fin && gst?.played;
+                const ga = pl ? (gst.ga ?? oppGoals) : 0;
+                const sa = pl ? Math.max(gst.sa || 0, ga) : 0;
+                const sv = Math.max(0, sa - ga);
+                const dec = !pl ? '' : (won ? 'W' : ((g.otType === 'OT' || g.otType === 'SO') ? 'OTL' : 'L'));
+                return `<div onclick="openPlayerModal('${gl.playerId}')" class="flex justify-between cursor-pointer hover:text-ice-400"><span class="font-bold text-white">${esc(gl.name)} ${dec ? `<span class="text-gold-400">(${dec})</span>` : ''}</span><span>${pl ? `${sv}/${sa} SV (${fmtSvPct(sv, sa)}) • ${ga} GA` : 'Scheduled'}</span></div>`;
+              }).join('')}
+            </div>
+          </div>`;
+      };
+
+      openModal(`
+        <div class="p-5 sm:p-6 space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <span class="text-xs font-broadcast uppercase tracking-widest text-ice-400">${esc(season.name)} &bull; ${g.phase === 'playoffs' ? `Playoffs Game ${g.seriesGameNum}` : `Round ${g.round} • Game #${g.gameNumber}`}</span>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-lg bg-rink-800 text-slate-300"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="rounded-2xl p-5 border border-slate-700/80 grid grid-cols-3 items-center text-center" style="background:linear-gradient(90deg, ${aw.primaryColor}28 0%, #080d18 50%, ${hm.primaryColor}28 100%)">
+            <div class="flex flex-col items-center gap-2">${renderBadge(aw, 'lg')}<span class="font-broadcast font-bold text-white">${esc(aw.name)}</span></div>
+            <div>
+              <div class="font-display text-4xl sm:text-5xl font-bold text-white">${fin ? `${g.awayScore} - ${g.homeScore}` : 'VS'}</div>
+              <span class="text-xs font-broadcast font-bold uppercase text-ice-400">${fin ? `FINAL${g.otType !== 'REG' ? ' (' + g.otType + ')' : ''}` : 'SCHEDULED'}</span>
+            </div>
+            <div class="flex flex-col items-center gap-2">${renderBadge(hm, 'lg')}<span class="font-broadcast font-bold text-white">${esc(hm.name)}</span></div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">${sideTable(aw, false)}${sideTable(hm, true)}</div>
+        </div>`, 'max-w-5xl');
+    }
+
+    function openPlayerModal(playerId) {
+      const season = getViewingSeason();
+      const reg = computePlayerStats({ scope: 'season', seasonId: season?.id, phase: 'regular' });
+      const ply = computePlayerStats({ scope: 'season', seasonId: season?.id, phase: 'playoffs' });
+      const car = computePlayerStats({ scope: 'career', phase: 'combined' });
+
+      const pReg = reg.skaters.find(x => x.playerId === playerId) || reg.goalies.find(x => x.playerId === playerId);
+      const pPly = ply.skaters.find(x => x.playerId === playerId) || ply.goalies.find(x => x.playerId === playerId);
+      const pCar = car.skaters.find(x => x.playerId === playerId) || car.goalies.find(x => x.playerId === playerId);
+      const base = pReg || pCar;
+      if (!base) return;
+      const isSkater = base.role === 'Skater';
+
+      const logs = [];
+      season?.games.filter(g => g.status === 'final').forEach(g => {
+        const aw = getTeam(season, g.awayTeamId), hm = getTeam(season, g.homeTeamId);
+        const onHome = hm?.roster.some(r => r.playerId === playerId);
+        const onAway = aw?.roster.some(r => r.playerId === playerId);
+        if (!onHome && !onAway) return;
+        const opp = onHome ? aw : hm;
+        const mySc = onHome ? g.homeScore : g.awayScore, opSc = onHome ? g.awayScore : g.homeScore;
+        const dec = mySc > opSc ? 'W' : ((g.otType === 'OT' || g.otType === 'SO') ? 'OTL' : 'L');
+
+        if (isSkater && g.skaterStats?.[playerId]?.played) {
+          const st = g.skaterStats[playerId];
+          logs.push({ gid: g.id, tag: g.phase === 'playoffs' ? `PLY G${g.seriesGameNum}` : `RD ${g.round}`, opp: `${onHome ? 'vs' : '@'} ${opp?.abbr}`, res: `${dec} ${mySc}-${opSc}`, vals: [st.g||0, st.a||0, (st.g||0)+(st.a||0), fmtPM(st.plusMinus), st.pim||0, st.sog||0, st.hit||0] });
+        } else if (!isSkater && g.goalieStats?.[playerId]?.played) {
+          const gst = g.goalieStats[playerId];
+          const ga = gst.ga ?? opSc, sa = Math.max(gst.sa || 0, ga), sv = Math.max(0, sa - ga);
+          logs.push({ gid: g.id, tag: g.phase === 'playoffs' ? `PLY G${g.seriesGameNum}` : `RD ${g.round}`, opp: `${onHome ? 'vs' : '@'} ${opp?.abbr}`, res: `${dec} ${mySc}-${opSc}`, vals: [dec, sa, sv, ga, fmtSvPct(sv, sa), ga === 0 ? 'SO' : '-'] });
+        }
+      });
+
+      const splitRow = (lbl, o) => !o ? '' : isSkater
+        ? `<tr class="border-b border-slate-800/70"><td class="py-2 font-broadcast font-bold text-white">${lbl}</td><td class="text-center">${o.gp}</td><td class="text-center font-bold text-white">${o.g}</td><td class="text-center">${o.a}</td><td class="text-center font-bold text-ice-400">${o.pts}</td><td class="text-center">${fmtPM(o.plusMinus)}</td><td class="text-center">${o.pim}</td><td class="text-center">${o.sog}</td><td class="text-center">${o.shPct.toFixed(1)}%</td><td class="text-center">${o.hit}</td></tr>`
+        : `<tr class="border-b border-slate-800/70"><td class="py-2 font-broadcast font-bold text-white">${lbl}</td><td class="text-center">${o.gp}</td><td class="text-center font-bold text-gold-400">${o.w}</td><td class="text-center">${o.l}</td><td class="text-center">${o.otl}</td><td class="text-center">${o.sa}</td><td class="text-center">${o.sv}</td><td class="text-center">${o.ga}</td><td class="text-center font-bold text-ice-400">${fmtSvPct(o.sv, o.sa)}</td><td class="text-center font-bold text-white">${fmtGAA(o.ga, o.gp)}</td><td class="text-center text-emerald-400 font-bold">${o.so}</td></tr>`;
+
+      openModal(`
+        <div>
+          <div class="p-5 border-b border-slate-800 flex items-center justify-between" style="background:linear-gradient(130deg, ${base.primaryColor}44 0%, ${base.secondaryColor || '#0f172a'}66 55%, #070b14 100%)">
+            <div class="flex items-center gap-4">
+              ${renderBadge({ abbr: base.teamAbbr, primaryColor: base.primaryColor, secondaryColor: base.secondaryColor }, 'lg')}
+              <div>
+                <span class="px-2 py-0.5 rounded text-[11px] font-broadcast font-bold uppercase ${isSkater ? 'bg-ice-500/20 text-ice-400' : 'bg-gold-500/20 text-gold-400'}">${base.role} &bull; ${esc(base.teamName)}</span>
+                <h3 class="font-display text-3xl font-bold uppercase text-white mt-1">${esc(base.name)}</h3>
+              </div>
+            </div>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-lg bg-rink-900 text-slate-300"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="p-5 space-y-5">
+            <div>
+              <div class="text-xs font-broadcast font-bold uppercase tracking-widest text-ice-400 mb-2">Regular Season, Playoff &amp; All-Time Career Splits</div>
+              <div class="overflow-x-auto bg-rink-950/80 rounded-xl border border-slate-800 p-3">
+                <table class="w-full text-left text-xs">
+                  <thead><tr class="text-[10px] font-broadcast uppercase text-slate-400 border-b border-slate-800"><th class="py-1.5">Split</th>${isSkater ? '<th class="text-center">GP</th><th class="text-center">G</th><th class="text-center">A</th><th class="text-center text-ice-400">PTS</th><th class="text-center">+/-</th><th class="text-center">PIM</th><th class="text-center">SOG</th><th class="text-center">S%</th><th class="text-center">HIT</th>' : '<th class="text-center">GP</th><th class="text-center">W</th><th class="text-center">L</th><th class="text-center">OTL</th><th class="text-center">SA</th><th class="text-center">SV</th><th class="text-center">GA</th><th class="text-center">SV%</th><th class="text-center">GAA</th><th class="text-center">SO</th>'}</tr></thead>
+                  <tbody>
+                    ${splitRow(`${esc(season?.name || 'Season')} (Regular)`, pReg)}
+                    ${splitRow(`${esc(season?.name || 'Season')} (Playoffs)`, pPly)}
+                    ${splitRow(`★ All-Time Career (${pCar?.seasonsCount || 1} SZN)`, pCar)}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div>
+              <div class="text-xs font-broadcast font-bold uppercase tracking-widest text-ice-400 mb-2">Game Log (${esc(season?.name || '')})</div>
+              ${!logs.length ? '<p class="text-xs text-slate-400">No games played in this season yet.</p>' : `
+                <div class="overflow-x-auto bg-rink-950/80 rounded-xl border border-slate-800 p-3 max-h-60 overflow-y-auto">
+                  <table class="w-full text-left text-xs">
+                    <thead><tr class="text-[10px] font-broadcast uppercase text-slate-400 border-b border-slate-800"><th class="py-1.5">Game</th><th>Opponent</th><th>Result</th>${isSkater ? '<th class="text-center">G</th><th class="text-center">A</th><th class="text-center">PTS</th><th class="text-center">+/-</th><th class="text-center">PIM</th><th class="text-center">SOG</th><th class="text-center">HIT</th>' : '<th class="text-center">DEC</th><th class="text-center">SA</th><th class="text-center">SV</th><th class="text-center">GA</th><th class="text-center">SV%</th><th class="text-center">SO</th>'}</tr></thead>
+                    <tbody class="divide-y divide-slate-800/60">
+                      ${logs.reverse().map(l => `<tr onclick="openBoxScoreModal('${season.id}','${l.gid}')" class="hover:bg-slate-800/40 cursor-pointer"><td class="py-1.5 font-broadcast font-bold">${esc(l.tag)}</td><td>${esc(l.opp)}</td><td class="${l.res.startsWith('W') ? 'text-emerald-400' : 'text-slate-300'} font-semibold">${esc(l.res)}</td>${l.vals.map(v => `<td class="text-center">${v}</td>`).join('')}</tr>`).join('')}
+                    </tbody>
+                  </table>
+                </div>`}
+            </div>
+          </div>
+        </div>`, 'max-w-3xl');
+    }
+
+    /* ============================================================================
+       15. PIN-PROTECTED ADMIN HQ (PIN `031315`) & 4 ADMIN WORKFLOWS
+       ============================================================================ */
+    function handleAdminClick() {
+      if (uiState.adminUnlocked) {
+        uiState.viewingSeasonId = leagueData.activeSeasonId;
+        switchTab('admin');
+      } else {
+        openAdminPinModal();
+      }
+    }
+
+    function openAdminPinModal() {
+      openModal(`
+        <div class="p-6 sm:p-8 text-center space-y-4">
+          <div class="w-14 h-14 rounded-2xl bg-ice-500/15 border border-ice-500/40 text-ice-400 text-2xl flex items-center justify-center mx-auto"><i class="fa-solid fa-shield-halved"></i></div>
+          <h3 class="font-display text-2xl uppercase text-white">Unlock HGNHL Admin HQ</h3>
+          <p class="text-xs text-slate-400">Enter the 6-digit commissioner PIN to manage teams, rosters, scores, schedules, and season archives.</p>
+          <form onsubmit="submitAdminPin(event)" class="space-y-3 max-w-xs mx-auto">
+            <input id="pinField" type="password" inputmode="numeric" maxlength="10" placeholder="••••••" autocomplete="off" class="w-full text-center tracking-[0.45em] font-display text-3xl bg-rink-950 border border-slate-700 focus:border-ice-500 rounded-xl py-2.5 text-white focus:outline-none" />
+            <div id="pinErr" class="hidden text-xs text-rose-400">Invalid PIN code.</div>
+            <div class="flex gap-2">
+              <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-rink-800 text-slate-300 font-broadcast font-bold text-xs uppercase">Cancel</button>
+              <button type="submit" class="flex-1 py-2.5 rounded-xl bg-ice-500 text-rink-950 font-broadcast font-bold text-xs uppercase">Unlock</button>
+            </div>
+          </form>
+        </div>`, 'max-w-md');
+      setTimeout(() => document.getElementById('pinField')?.focus(), 50);
+    }
+
+    function submitAdminPin(e) {
+      e.preventDefault();
+      if (document.getElementById('pinField')?.value?.trim() === ADMIN_PIN) {
+        uiState.adminUnlocked = true;
+        sessionStorage.setItem('hgnhl_admin_unlocked', '1');
+        uiState.viewingSeasonId = leagueData.activeSeasonId;
+        closeModal();
+        switchTab('admin');
+        showToast('Admin HQ Unlocked!', 'success');
+      } else {
+        document.getElementById('pinErr')?.classList.remove('hidden');
+      }
+    }
+
+    function lockAdmin() {
+      uiState.adminUnlocked = false;
+      sessionStorage.removeItem('hgnhl_admin_unlocked');
+      if (uiState.activeTab === 'admin') uiState.activeTab = 'hub';
+      renderAll();
+      showToast('Admin HQ Locked.', 'info');
+    }
+
+    function jumpToScorekeeper(gameId) {
+      uiState.viewingSeasonId = leagueData.activeSeasonId;
+      uiState.skSelectedGameId = gameId;
+      uiState.adminSubTab = 'scorekeeper';
+      uiState.activeTab = 'admin';
+      renderAll();
+    }
+
+    function renderAdminPage() {
+      const season = getActiveSeason();
+      const tabBtn = (id, icon, lbl) => `<button onclick="uiState.adminSubTab='${id}'; renderAll();" class="px-3.5 py-2 rounded-lg text-xs font-broadcast font-bold uppercase tracking-wider transition ${uiState.adminSubTab === id ? 'bg-gold-500 text-rink-950' : 'text-slate-300 hover:text-white'}"><i class="fa-solid ${icon} mr-1.5"></i>${lbl}</button>`;
+
+      return `
+        <div class="space-y-6">
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 border border-gold-500/40 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <div class="text-xs font-broadcast uppercase tracking-widest text-gold-400">Commissioner HQ &bull; Active Season: ${esc(season?.name || 'None')}</div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase text-white mt-0.5">League Management &amp; Scorekeeper</h2>
+            </div>
+            <div class="flex flex-wrap gap-1.5 bg-rink-950 p-1.5 rounded-xl border border-slate-800">
+              ${tabBtn('scorekeeper', 'fa-calculator', '1. Scorekeeper')}
+              ${tabBtn('teams', 'fa-users-gear', '2. Teams & Rosters')}
+              ${tabBtn('season', 'fa-trophy', '3. Season & Archive')}
+              ${tabBtn('backups', 'fa-database', '4. Backup & Reset')}
+            </div>
+          </div>
+
+          ${uiState.adminSubTab === 'scorekeeper' ? renderAdminScorekeeper(season) : ''}
+          ${uiState.adminSubTab === 'teams' ? renderAdminTeams(season) : ''}
+          ${uiState.adminSubTab === 'season' ? renderAdminSeason(season) : ''}
+          ${uiState.adminSubTab === 'backups' ? renderAdminBackups() : ''}
+        </div>`;
+    }
+
+    /* ---------------- 15A. ADMIN SCOREKEEPER ---------------- */
+    function renderAdminScorekeeper(season) {
+      if (!season || !season.games.length) {
+        return `<div class="glass-panel rounded-2xl p-8 text-center space-y-3"><p class="text-slate-300">No games scheduled yet. Add at least 2 teams and generate a schedule in Tab 2 / Tab 3!</p><button onclick="uiState.adminSubTab='teams'; renderAll();" class="px-4 py-2 rounded-xl bg-ice-500 text-rink-950 font-broadcast font-bold text-xs uppercase">Go to Teams &amp; Rosters</button></div>`;
+      }
+
+      const pool = season.games.filter(g => uiState.skPhaseFilter === 'all' || g.phase === uiState.skPhaseFilter);
+      if (!uiState.skSelectedGameId || !pool.some(g => g.id === uiState.skSelectedGameId)) {
+        uiState.skSelectedGameId = (pool.find(g => g.status === 'scheduled') || pool[0])?.id;
+      }
+      const g = season.games.find(x => x.id === uiState.skSelectedGameId);
+      const aw = g ? getTeam(season, g.awayTeamId) : null, hm = g ? getTeam(season, g.homeTeamId) : null;
+      const remReg = season.games.filter(x => x.phase === 'regular' && x.status === 'scheduled').length;
+
+      const renderSideInputs = (team, side) => {
+        const sks = team.roster.filter(r => r.role === 'Skater');
+        const gls = team.roster.filter(r => r.role === 'Goalie');
+        const oppSc = g.status === 'final' ? (side === 'home' ? g.awayScore : g.homeScore) : 0;
+        return `
+          <div class="bg-rink-950/80 rounded-2xl p-4 border border-slate-800 space-y-3">
+            <div class="flex items-center gap-2 border-b border-slate-800 pb-2">${renderBadge(team, 'sm')}<span class="font-display text-xl uppercase text-white">${esc(team.name)}</span></div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead><tr class="text-[10px] font-broadcast uppercase text-slate-400 border-b border-slate-800"><th>GP</th><th>Skater</th><th class="text-center">G</th><th class="text-center">A</th><th class="text-center">+/-</th><th class="text-center">PIM</th><th class="text-center">SOG</th><th class="text-center">HIT</th></tr></thead>
+                <tbody class="divide-y divide-slate-800/60">
+                  ${sks.map(p => {
+                    const st = g.skaterStats?.[p.playerId] || { played: true, g: 0, a: 0, plusMinus: 0, pim: 0, sog: 0, hit: 0 };
+                    const chk = g.status !== 'final' || st.played ? 'checked' : '';
+                    return `<tr>
+                      <td class="py-1.5 pr-1"><input type="checkbox" data-sk-pl="${p.playerId}" ${chk}/></td>
+                      <td class="py-1.5 font-medium text-white pr-2">${esc(p.name)}</td>
+                      <td><input type="number" min="0" max="30" value="${st.g ?? 0}" data-sk-g="${p.playerId}" class="w-11 text-center bg-rink-900 border border-slate-700 rounded py-1 text-white"/></td>
+                      <td><input type="number" min="0" max="30" value="${st.a ?? 0}" data-sk-a="${p.playerId}" class="w-11 text-center bg-rink-900 border border-slate-700 rounded py-1 text-white"/></td>
+                      <td><input type="number" min="-25" max="25" value="${st.plusMinus ?? 0}" data-sk-pm="${p.playerId}" class="w-11 text-center bg-rink-900 border border-slate-700 rounded py-1 text-white"/></td>
+                      <td><input type="number" min="0" max="60" value="${st.pim ?? 0}" data-sk-pim="${p.playerId}" class="w-11 text-center bg-rink-900 border border-slate-700 rounded py-1 text-white"/></td>
+                      <td><input type="number" min="0" max="60" value="${st.sog ?? 0}" data-sk-sog="${p.playerId}" class="w-11 text-center bg-rink-900 border border-slate-700 rounded py-1 text-white"/></td>
+                      <td><input type="number" min="0" max="40" value="${st.hit ?? 0}" data-sk-hit="${p.playerId}" class="w-11 text-center bg-rink-900 border border-slate-700 rounded py-1 text-white"/></td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+            <div class="pt-2 border-t border-slate-800 space-y-1.5">
+              <div class="text-[10px] font-broadcast uppercase text-gold-400">Goalie Line (Played, Shots Against, Goals Against)</div>
+              ${gls.length ? gls.map(gl => {
+                const gst = g.goalieStats?.[gl.playerId] || { played: true, sa: Math.max(oppSc + 16, 18), ga: oppSc };
+                const chk = g.status !== 'final' || gst.played ? 'checked' : '';
+                return `<div class="flex flex-wrap items-center justify-between gap-2 bg-rink-900 p-2 rounded-xl border border-slate-800 text-xs">
+                  <label class="flex items-center gap-2 font-bold text-white"><input type="checkbox" data-gl-pl="${gl.playerId}" ${chk}/>${esc(gl.name)}</label>
+                  <div class="flex items-center gap-3">
+                    <label>SA <input type="number" min="0" max="99" value="${gst.sa ?? 0}" data-gl-sa="${gl.playerId}" class="w-14 text-center bg-rink-950 border border-slate-700 rounded py-1 text-white"/></label>
+                    <label>GA <input type="number" min="0" max="99" value="${gst.ga ?? oppSc}" data-gl-ga="${gl.playerId}" class="w-14 text-center bg-rink-950 border border-slate-700 rounded py-1 text-white"/></label>
+                  </div>
+                </div>`;
+              }).join('') : '<div class="text-xs text-slate-500">No goalie on roster.</div>'}
+            </div>
+          </div>`;
+      };
+
+      return `
+        <div class="space-y-5">
+          <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2 flex-1">
+              <select onchange="uiState.skPhaseFilter=this.value; renderAll();" class="bg-rink-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-broadcast uppercase text-white">
+                <option value="all" ${uiState.skPhaseFilter === 'all' ? 'selected' : ''}>All Phases</option>
+                <option value="regular" ${uiState.skPhaseFilter === 'regular' ? 'selected' : ''}>Regular Season</option>
+                <option value="playoffs" ${uiState.skPhaseFilter === 'playoffs' ? 'selected' : ''}>Playoffs</option>
+              </select>
+              <select onchange="uiState.skSelectedGameId=this.value; renderAll();" class="flex-1 min-w-[240px] bg-rink-950 border border-ice-500/50 rounded-xl px-3 py-2 text-xs sm:text-sm text-white">
+                ${pool.map(gm => {
+                  const a = getTeam(season, gm.awayTeamId), h = getTeam(season, gm.homeTeamId);
+                  const prefix = gm.phase === 'playoffs' ? `[PLY R${gm.round} G${gm.seriesGameNum}]` : `[RD ${gm.round} #${gm.gameNumber}]`;
+                  return `<option value="${gm.id}" ${gm.id === uiState.skSelectedGameId ? 'selected' : ''}>${prefix} ${a?.abbr} @ ${h?.abbr} — ${gm.status === 'final' ? `FINAL ${gm.awayScore}-${gm.homeScore}` : 'SCHEDULED'}</option>`;
+                }).join('')}
+              </select>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-xl bg-rink-950 p-1 border border-slate-800">
+                <button onclick="uiState.skMode='full'; renderAll();" class="px-3 py-1.5 rounded-lg text-xs font-broadcast font-bold uppercase ${uiState.skMode === 'full' ? 'bg-ice-500 text-rink-950' : 'text-slate-300'}">Full Box Score</button>
+                <button onclick="uiState.skMode='quick'; renderAll();" class="px-3 py-1.5 rounded-lg text-xs font-broadcast font-bold uppercase ${uiState.skMode === 'quick' ? 'bg-ice-500 text-rink-950' : 'text-slate-300'}">Quick Score</button>
+              </div>
+              ${remReg > 0 ? `<button onclick="simulateRemainingRegularGames()" class="px-3 py-2 rounded-xl bg-purple-500/20 border border-purple-400/40 text-purple-200 font-broadcast font-bold text-xs uppercase"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Sim Remaining Reg. Season (${remReg})</button>` : ''}
+            </div>
+          </div>
+
+          ${g && aw && hm ? `
+            <form onsubmit="saveScorekeeperForm(event, '${g.id}')" class="glass-panel rounded-2xl p-5 space-y-5">
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center bg-rink-950/90 p-4 rounded-2xl border border-slate-800">
+                <div class="flex items-center justify-between md:justify-start gap-3">
+                  ${renderBadge(aw, 'lg')}<div><div class="text-[11px] font-broadcast uppercase text-slate-400">Away</div><div class="font-display text-xl uppercase text-white">${esc(aw.name)}</div></div>
+                  <input id="skAwSc" type="number" min="0" max="99" required value="${g.status === 'final' ? g.awayScore : 0}" class="w-20 text-center font-display text-3xl font-bold bg-rink-900 border border-slate-700 rounded-xl py-1.5 text-white ml-auto"/>
+                </div>
+                <div class="flex flex-col items-center gap-2">
+                  <select id="skOt" class="bg-rink-900 border border-slate-700 rounded-xl px-4 py-2 text-xs font-broadcast font-bold uppercase text-ice-400">
+                    <option value="REG" ${g.otType === 'REG' ? 'selected' : ''}>Regulation</option>
+                    <option value="OT" ${g.otType === 'OT' ? 'selected' : ''}>Overtime (OT)</option>
+                    <option value="SO" ${g.otType === 'SO' ? 'selected' : ''}>Shootout (SO)</option>
+                  </select>
+                  ${uiState.skMode === 'full' ? `<button type="button" onclick="autoFillBoxInputs('${g.id}')" class="text-[11px] font-broadcast uppercase text-gold-400 hover:underline"><i class="fa-solid fa-bolt mr-1"></i>Auto-Fill Stats for Score</button>` : ''}
+                </div>
+                <div class="flex items-center justify-between md:justify-end gap-3">
+                  <input id="skHmSc" type="number" min="0" max="99" required value="${g.status === 'final' ? g.homeScore : 0}" class="w-20 text-center font-display text-3xl font-bold bg-rink-900 border border-slate-700 rounded-xl py-1.5 text-white mr-auto md:mr-0"/>
+                  <div class="text-right"><div class="text-[11px] font-broadcast uppercase text-slate-400">Home</div><div class="font-display text-xl uppercase text-white">${esc(hm.name)}</div></div>
+                  ${renderBadge(hm, 'lg')}
+                </div>
+              </div>
+
+              ${uiState.skMode === 'quick'
+                ? `<div class="p-4 rounded-xl bg-ice-500/10 border border-ice-500/30 text-xs text-slate-200 flex flex-wrap items-center justify-between gap-2"><span><strong>Quick Score Mode:</strong> Updates team standings, bracket series &amp; goalie W/L/OTL, GA, and Shutouts immediately.</span><label class="flex items-center gap-2"><input id="skQuickGoalie" type="checkbox" checked/>Auto-credit Starting Goalies</label></div>`
+                : `<div class="grid grid-cols-1 xl:grid-cols-2 gap-5">${renderSideInputs(aw, 'away')}${renderSideInputs(hm, 'home')}</div>`}
+
+              <div class="flex flex-wrap justify-between gap-3 pt-3 border-t border-slate-800">
+                ${g.status === 'final' ? `<button type="button" onclick="revertGameScheduled('${g.id}')" class="px-4 py-2 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 font-broadcast font-bold text-xs uppercase">Revert to Scheduled</button>` : '<div></div>'}
+                <button type="submit" class="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-ice-500 text-rink-950 font-broadcast font-bold text-sm uppercase tracking-wider shadow-lg"><i class="fa-solid fa-floppy-disk mr-1.5"></i>Save Game Result</button>
+              </div>
+            </form>` : ''}
+        </div>`;
+    }
+
+    function autoFillBoxInputs(gameId) {
+      const season = getActiveSeason(), g = season?.games.find(x => x.id === gameId);
+      if (!season || !g) return;
+      let as = Number(document.getElementById('skAwSc')?.value) || 0;
+      let hs = Number(document.getElementById('skHmSc')?.value) || 0;
+      if (as === hs) { hs = as + 1; document.getElementById('skHmSc').value = hs; }
+      const ot = document.getElementById('skOt')?.value || 'REG';
+      const sim = simulateBoxScore(season, g.homeTeamId, g.awayTeamId, hs, as, ot, Date.now() % 9999);
+      Object.entries(sim.skaterStats).forEach(([pid, st]) => {
+        const set = (attr, v) => { const el = document.querySelector(`[${attr}="${pid}"]`); if (el) el.value = v; };
+        const chk = document.querySelector(`[data-sk-pl="${pid}"]`); if (chk) chk.checked = true;
+        set('data-sk-g', st.g); set('data-sk-a', st.a); set('data-sk-pm', st.plusMinus);
+        set('data-sk-pim', st.pim); set('data-sk-sog', st.sog); set('data-sk-hit', st.hit);
+      });
+      Object.entries(sim.goalieStats).forEach(([pid, gst]) => {
+        const chk = document.querySelector(`[data-gl-pl="${pid}"]`); if (chk) chk.checked = true;
+        const sa = document.querySelector(`[data-gl-sa="${pid}"]`); if (sa) sa.value = gst.sa;
+        const ga = document.querySelector(`[data-gl-ga="${pid}"]`); if (ga) ga.value = gst.ga;
+      });
+      showToast('Auto-filled realistic box score stats!', 'info');
+    }
+
+    function saveScorekeeperForm(e, gameId) {
+      e.preventDefault();
+      const season = getActiveSeason(), g = season?.games.find(x => x.id === gameId);
+      if (!season || !g) return;
+      const as = Number(document.getElementById('skAwSc')?.value);
+      const hs = Number(document.getElementById('skHmSc')?.value);
+      const ot = document.getElementById('skOt')?.value || 'REG';
+      if (as === hs) { showToast('NHL games cannot end in a tie—enter a winning score.', 'error'); return; }
+
+      g.awayScore = as; g.homeScore = hs; g.otType = ot; g.status = 'final';
+      const aw = getTeam(season, g.awayTeamId), hm = getTeam(season, g.homeTeamId);
+
+      if (uiState.skMode === 'quick') {
+        g.skaterStats = g.skaterStats || {};
+        g.goalieStats = {};
+        if (document.getElementById('skQuickGoalie')?.checked) {
+          const ag = aw?.roster.find(r => r.role === 'Goalie'), hg = hm?.roster.find(r => r.role === 'Goalie');
+          if (ag) g.goalieStats[ag.playerId] = { played: true, sa: hs + 18, ga: hs };
+          if (hg) g.goalieStats[hg.playerId] = { played: true, sa: as + 18, ga: as };
+        }
+      } else {
+        const sks = {}, gls = {};
+        [...(aw?.roster || []), ...(hm?.roster || [])].forEach(p => {
+          if (p.role === 'Skater') {
+            sks[p.playerId] = {
+              played: document.querySelector(`[data-sk-pl="${p.playerId}"]`)?.checked ?? false,
+              g: Number(document.querySelector(`[data-sk-g="${p.playerId}"]`)?.value) || 0,
+              a: Number(document.querySelector(`[data-sk-a="${p.playerId}"]`)?.value) || 0,
+              plusMinus: Number(document.querySelector(`[data-sk-pm="${p.playerId}"]`)?.value) || 0,
+              pim: Number(document.querySelector(`[data-sk-pim="${p.playerId}"]`)?.value) || 0,
+              sog: Number(document.querySelector(`[data-sk-sog="${p.playerId}"]`)?.value) || 0,
+              hit: Number(document.querySelector(`[data-sk-hit="${p.playerId}"]`)?.value) || 0
+            };
+          } else {
+            const ga = Number(document.querySelector(`[data-gl-ga="${p.playerId}"]`)?.value) || 0;
+            const sa = Math.max(Number(document.querySelector(`[data-gl-sa="${p.playerId}"]`)?.value) || 0, ga);
+            gls[p.playerId] = { played: document.querySelector(`[data-gl-pl="${p.playerId}"]`)?.checked ?? false, sa, ga };
+          }
+        });
+        g.skaterStats = sks; g.goalieStats = gls;
+      }
+
+      syncPlayoffProgression(season);
+      saveLeagueData();
+      const next = season.games.find(x => x.status === 'scheduled');
+      if (next) uiState.skSelectedGameId = next.id;
+      renderAll();
+      showToast(`Final Score Saved: ${aw?.abbr} ${as} - ${hs} ${hm?.abbr}!`, 'success');
+    }
+
+    function revertGameScheduled(gameId) {
+      const season = getActiveSeason(), g = season?.games.find(x => x.id === gameId);
+      if (!season || !g) return;
+      Object.assign(g, { status: 'scheduled', homeScore: null, awayScore: null, otType: 'REG', skaterStats: {}, goalieStats: {} });
+      syncPlayoffProgression(season);
+      saveLeagueData();
+      renderAll();
+      showToast('Game reverted to Scheduled.', 'warning');
+    }
+
+    function simulateRemainingRegularGames() {
+      const season = getActiveSeason();
+      if (!season) return;
+      const rem = season.games.filter(g => g.phase === 'regular' && g.status === 'scheduled');
+      rem.forEach((g, idx) => {
+        const hs = 2 + ((idx * 3) % 4);
+        let as = 1 + ((idx * 5) % 4);
+        if (hs === as) as++;
+        const ot = idx % 4 === 0 ? 'OT' : (idx % 7 === 0 ? 'SO' : 'REG');
+        Object.assign(g, { status: 'final', homeScore: hs, awayScore: as, otType: ot }, simulateBoxScore(season, g.homeTeamId, g.awayTeamId, hs, as, ot, 880 + idx * 23));
+      });
+      syncPlayoffProgression(season);
+      saveLeagueData();
+      renderAll();
+      showToast(`Simulated ${rem.length} games! Official Postseason Bracket generated!`, 'success');
+    }
+
+    function adminStartPlayoffsNow() {
+      const season = getActiveSeason();
+      if (!season || season.teams.length < 2) return;
+      startOfficialPlayoffs(season);
+      saveLeagueData();
+      renderAll();
+      showToast('Official Playoff Tournament Bracket started!', 'success');
+    }
+
+    /* ---------------- 15B. ADMIN TEAMS & ROSTERS (5 SKATERS + 1 GOALIE) ---------------- */
+    function renderAdminTeams(season) {
+      if (!season) return '';
+      const editTeam = uiState.editingTeamId ? getTeam(season, uiState.editingTeamId) : null;
+      const editPl = uiState.editingPlayerRef
+        ? getTeam(season, uiState.editingPlayerRef.teamId)?.roster.find(r => r.playerId === uiState.editingPlayerRef.playerId)
+        : null;
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 space-y-5">
+            <!-- Create / Edit Team -->
+            <form onsubmit="submitTeamForm(event)" class="glass-panel rounded-2xl p-5 space-y-4">
+              <div class="flex justify-between items-center">
+                <h3 class="font-display text-xl uppercase text-white">${editTeam ? 'Edit Team' : 'Create Team'}</h3>
+                ${editTeam ? `<button type="button" onclick="uiState.editingTeamId=null; renderAll();" class="text-xs text-slate-400">Cancel</button>` : ''}
+              </div>
+              <div>
+                <label class="text-[11px] font-broadcast uppercase text-slate-400 block mb-1">Team Name</label>
+                <input id="tmName" type="text" required maxlength="36" value="${esc(editTeam?.name || '')}" placeholder="e.g. Lake Superior Wolves" class="w-full bg-rink-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"/>
+              </div>
+              <div class="grid grid-cols-3 gap-3">
+                <div>
+                  <label class="text-[11px] font-broadcast uppercase text-slate-400 block mb-1">3-Letter Abbr</label>
+                  <input id="tmAbbr" type="text" required maxlength="3" value="${esc(editTeam?.abbr || '')}" placeholder="LSW" class="w-full uppercase bg-rink-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white"/>
+                </div>
+                <div>
+                  <label class="text-[11px] font-broadcast uppercase text-slate-400 block mb-1">Primary</label>
+                  <input id="tmPri" type="color" value="${editTeam?.primaryColor || '#00d4ff'}" class="w-full h-10 bg-rink-950 border border-slate-700 rounded-xl p-1 cursor-pointer"/>
+                </div>
+                <div>
+                  <label class="text-[11px] font-broadcast uppercase text-slate-400 block mb-1">Secondary</label>
+                  <input id="tmSec" type="color" value="${editTeam?.secondaryColor || '#0f172a'}" class="w-full h-10 bg-rink-950 border border-slate-700 rounded-xl p-1 cursor-pointer"/>
+                </div>
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-ice-500 text-rink-950 font-broadcast font-bold text-xs uppercase tracking-wider">${editTeam ? 'Save Team Changes' : 'Add Team'}</button>
+            </form>
+
+            <!-- Add / Edit Player (Strict 5 Skaters + 1 Goalie) -->
+            <form onsubmit="submitPlayerForm(event)" class="glass-panel rounded-2xl p-5 space-y-4">
+              <div class="flex justify-between items-center">
+                <div>
+                  <h3 class="font-display text-xl uppercase text-white">${editPl ? 'Edit Player' : 'Add Player to Roster'}</h3>
+                  <p class="text-xs text-slate-400">Enforces max 5 Skaters + 1 Goalie (6 total) per team.</p>
+                </div>
+                ${editPl ? `<button type="button" onclick="uiState.editingPlayerRef=null; renderAll();" class="text-xs text-slate-400">Cancel</button>` : ''}
+              </div>
+              <div>
+                <label class="text-[11px] font-broadcast uppercase text-slate-400 block mb-1">Team</label>
+                <select id="plTeamId" required class="w-full bg-rink-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                  ${season.teams.map(t => {
+                    const sc = t.roster.filter(r => r.role === 'Skater').length;
+                    const gc = t.roster.filter(r => r.role === 'Goalie').length;
+                    return `<option value="${t.id}" ${uiState.editingPlayerRef?.teamId === t.id ? 'selected' : ''}>${esc(t.name)} (Skaters ${sc}/5, Goalie ${gc}/1)</option>`;
+                  }).join('')}
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="text-[11px] font-broadcast uppercase text-slate-400 block mb-1">Player Name</label>
+                  <input id="plName" type="text" required maxlength="36" value="${esc(editPl?.name || '')}" placeholder="Player Name" class="w-full bg-rink-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"/>
+                </div>
+                <div>
+                  <label class="text-[11px] font-broadcast uppercase text-slate-400 block mb-1">Role</label>
+                  <select id="plRole" class="w-full bg-rink-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                    <option value="Skater" ${editPl?.role === 'Skater' ? 'selected' : ''}>Skater (Max 5)</option>
+                    <option value="Goalie" ${editPl?.role === 'Goalie' ? 'selected' : ''}>Goalie (Max 1)</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" ${!season.teams.length ? 'disabled' : ''} class="w-full py-2.5 rounded-xl bg-gold-500 disabled:opacity-40 text-rink-950 font-broadcast font-bold text-xs uppercase tracking-wider">${editPl ? 'Update Player' : 'Add Player'}</button>
+            </form>
+
+            ${season.teams.length >= 2 ? `
+              <div class="glass-panel rounded-2xl p-4 flex items-center justify-between gap-3">
+                <div class="text-xs text-slate-300">Added or removed teams? Regenerate the round-robin schedule anytime:</div>
+                <button onclick="regenerateActiveSchedule()" class="px-3.5 py-2 rounded-xl bg-ice-500/20 border border-ice-500/40 text-ice-400 font-broadcast font-bold text-xs uppercase shrink-0">Regenerate Schedule</button>
+              </div>` : ''}
+          </div>
+
+          <div class="lg:col-span-7 space-y-4">
+            ${!season.teams.length ? '<div class="glass-panel rounded-2xl p-8 text-center text-slate-400">No teams yet. Create your first team on the left!</div>' : season.teams.map(t => {
+              const skCnt = t.roster.filter(r => r.role === 'Skater').length;
+              const glCnt = t.roster.filter(r => r.role === 'Goalie').length;
+              return `
+                <div class="glass-panel rounded-2xl p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                    <div class="flex items-center gap-3">
+                      ${renderBadge(t, 'md')}
+                      <div>
+                        <div class="font-display text-xl uppercase text-white">${esc(t.name)}</div>
+                        <div class="flex gap-2 text-[11px] font-broadcast uppercase mt-0.5">
+                          <span class="${skCnt === 5 ? 'text-emerald-400' : 'text-amber-300'}">Skaters ${skCnt}/5</span>
+                          <span>&bull;</span>
+                          <span class="${glCnt === 1 ? 'text-emerald-400' : 'text-amber-300'}">Goalie ${glCnt}/1</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="flex gap-2">
+                      <button onclick="uiState.editingTeamId='${t.id}'; renderAll();" class="px-2.5 py-1 rounded-lg bg-rink-800 text-xs text-ice-400">Edit</button>
+                      <button onclick="deleteTeam('${t.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-xs text-rose-300">Delete</button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    ${t.roster.map(r => `
+                      <div class="flex items-center justify-between p-2 rounded-xl bg-rink-950 border border-slate-800 text-xs">
+                        <div class="flex items-center gap-2">
+                          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${r.role === 'Goalie' ? 'bg-gold-500/20 text-gold-400' : 'bg-ice-500/15 text-ice-400'}">${r.role === 'Goalie' ? 'G' : 'SKT'}</span>
+                          <span class="text-white font-semibold">${esc(r.name)}</span>
+                        </div>
+                        <div class="flex gap-1.5">
+                          <button onclick="uiState.editingPlayerRef={teamId:'${t.id}',playerId:'${r.playerId}'}; renderAll();" class="text-slate-400 hover:text-ice-400"><i class="fa-solid fa-pen"></i></button>
+                          <button onclick="removePlayer('${t.id}','${r.playerId}')" class="text-slate-400 hover:text-rose-400"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                      </div>`).join('')}
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+    }
+
+    function submitTeamForm(e) {
+      e.preventDefault();
+      const season = getActiveSeason();
+      if (!season) return;
+      const name = document.getElementById('tmName').value.trim();
+      const abbr = document.getElementById('tmAbbr').value.trim().toUpperCase();
+      const primaryColor = document.getElementById('tmPri').value;
+      const secondaryColor = document.getElementById('tmSec').value;
+      if (!name || !abbr) return;
+
+      if (uiState.editingTeamId) {
+        const tm = getTeam(season, uiState.editingTeamId);
+        if (tm) Object.assign(tm, { name, abbr, primaryColor, secondaryColor });
+        uiState.editingTeamId = null;
+        showToast('Team updated!', 'success');
+      } else {
+        season.teams.push({ id: uid('tm'), name, abbr, primaryColor, secondaryColor, roster: [] });
+        showToast(`Created team ${name} (${abbr})!`, 'success');
+      }
+      saveLeagueData();
+      renderAll();
+    }
+
+    function deleteTeam(teamId) {
+      const season = getActiveSeason();
+      const tm = getTeam(season, teamId);
+      if (!season || !tm) return;
+      openConfirmModal('Delete Team', `Remove ${tm.name} and regenerate unplayed schedule?`, 'Delete Team', () => {
+        season.teams = season.teams.filter(t => t.id !== teamId);
+        season.games = season.games.filter(g => g.homeTeamId !== teamId && g.awayTeamId !== teamId);
+        saveLeagueData();
+        renderAll();
+        showToast('Team removed.', 'warning');
+      });
+    }
+
+    function submitPlayerForm(e) {
+      e.preventDefault();
+      const season = getActiveSeason();
+      const teamId = document.getElementById('plTeamId')?.value;
+      const name = document.getElementById('plName')?.value.trim();
+      const role = document.getElementById('plRole')?.value;
+      const targetTeam = getTeam(season, teamId);
+      if (!season || !targetTeam || !name) return;
+
+      // Enforce 5 Skaters + 1 Goalie limit (excluding player currently being edited)
+      const excludingId = uiState.editingPlayerRef?.playerId || null;
+      const currentRoleCount = targetTeam.roster.filter(r => r.role === role && r.playerId !== excludingId).length;
+      const maxAllowed = role === 'Goalie' ? 1 : 5;
+      if (currentRoleCount >= maxAllowed) {
+        showToast(`${targetTeam.name} already has the maximum ${maxAllowed} ${role}${maxAllowed > 1 ? 's' : ''}!`, 'error');
+        return;
+      }
+
+      if (uiState.editingPlayerRef) {
+        const oldTeam = getTeam(season, uiState.editingPlayerRef.teamId);
+        const existing = oldTeam?.roster.find(r => r.playerId === excludingId);
+        if (existing) {
+          oldTeam.roster = oldTeam.roster.filter(r => r.playerId !== excludingId);
+          targetTeam.roster.push({ playerId: existing.playerId, name, role });
+          const dirRec = leagueData.playersDirectory.find(x => x.id === existing.playerId);
+          if (dirRec) { dirRec.name = name; dirRec.defaultRole = role; }
+        }
+        uiState.editingPlayerRef = null;
+        showToast('Player updated!', 'success');
+      } else {
+        const newId = uid('pl');
+        targetTeam.roster.push({ playerId: newId, name, role });
+        leagueData.playersDirectory.push({ id: newId, name, defaultRole: role });
+        showToast(`Added ${name} (${role}) to ${targetTeam.abbr}!`, 'success');
+      }
+      saveLeagueData();
+      renderAll();
+    }
+
+    function removePlayer(teamId, playerId) {
+      const season = getActiveSeason(), tm = getTeam(season, teamId);
+      if (!tm) return;
+      tm.roster = tm.roster.filter(r => r.playerId !== playerId);
+      saveLeagueData();
+      renderAll();
+      showToast('Player removed from roster.', 'info');
+    }
+
+    function regenerateActiveSchedule() {
+      const season = getActiveSeason();
+      if (!season || season.teams.length < 2) {
+        showToast('At least 2 teams are required to generate a schedule.', 'error');
+        return;
+      }
+      season.games = generateRoundRobinGames(season.teams.map(t => t.id), Number(season.settings.meetingsPerOpponent) || 2);
+      season.playoffs = { started: false, completed: false, championTeamId: null, runnerUpTeamId: null, rounds: [] };
+      saveLeagueData();
+      renderAll();
+      showToast(`Generated ${season.games.length}-game round-robin schedule!`, 'success');
+    }
+
+    /* ---------------- 15C. ADMIN SEASON SETUP & ARCHIVE ---------------- */
+    function renderAdminSeason(season) {
+      const hasTeams = season && season.teams.length > 0;
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Update Active Season Rules & Regenerate -->
+          <form onsubmit="updateCurrentSeasonRules(event)" class="glass-panel rounded-2xl p-5 space-y-4">
+            <h3 class="font-display text-2xl uppercase text-white">Configure Current Season &amp; Schedule</h3>
+            <p class="text-xs text-slate-400">Update regular-season length or postseason qualification rules for <strong>${esc(season?.name || 'Current Season')}</strong>.</p>
+            <div>
+              <label class="text-[11px] font-broadcast uppercase text-slate-400 block mb-1">Season Title</label>
+              <input id="curSznName" type="text" required value="${esc(season?.name || 'Season 1')}" class="w-full bg-rink-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"/>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="text-[11px] font-broadcast uppercase text-slate-400 block mb-1">Meetings / Opp</label>
+                <select id="curMeetings" class="w-full bg-rink-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                  ${[1,2,3,4,5,6].map(n => `<option value="${n}" ${Number(season?.settings.meetingsPerOpponent) === n ? 'selected' : ''}>${n}x Each</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="text-[11px] font-broadcast uppercase text-slate-400 block mb-1">Playoff Teams</label>
+                <select id="curPlayoffTeams" class="w-full bg-rink-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                  ${[2,4,6,8].map(n => `<option value="${n}" ${Number(season?.settings.playoffTeams) === n ? 'selected' : ''}>Top ${n}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="text-[11px] font-broadcast uppercase text-slate-400 block mb-1">Series Format</label>
+                <select id="curSeriesLen" class="w-full bg-rink-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                  <option value="1" ${Number(season?.settings.seriesLength) === 1 ? 'selected' : ''}>1-Game Elim</option>
+                  <option value="3" ${Number(season?.settings.seriesLength) === 3 ? 'selected' : ''}>Best-of-3</option>
+                  <option value="5" ${Number(season?.settings.seriesLength) === 5 ? 'selected' : ''}>Best-of-5</option>
+                  <option value="7" ${Number(season?.settings.seriesLength) === 7 ? 'selected' : ''}>Best-of-7</option>
+                </select>
+              </div>
+            </div>
+            <label class="flex items-center gap-2 text-xs text-slate-300 pt-1">
+              <input id="curRebuildSched" type="checkbox" />
+              <span>Also rebuild round-robin schedule from scratch (clears current season scores)</span>
+            </label>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-ice-500 text-rink-950 font-broadcast font-bold text-xs uppercase tracking-wider">Save Current Season Settings</button>
+          </form>
+
+          <!-- Archive Current Season & Launch New Season -->
+          <form onsubmit="archiveAndCreateNewSeason(event)" class="glass-panel rounded-2xl p-5 space-y-4 border border-gold-500/30">
+            <h3 class="font-display text-2xl uppercase text-gold-400">Archive Current Season &amp; Start New Season</h3>
+            <p class="text-xs text-slate-400">Preserves the current season in the Trophy Room &amp; Career Record Books, then auto-generates your next HGNHL season!</p>
+            <div>
+              <label class="text-[11px] font-broadcast uppercase text-slate-400 block mb-1">New Season Name</label>
+              <input id="newSznName" type="text" required placeholder="e.g. Season ${leagueData.seasons.length + 1}: Founders Cup" class="w-full bg-rink-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"/>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="text-[11px] font-broadcast uppercase text-slate-400 block mb-1">Meetings / Opp</label>
+                <select id="newMeetings" class="w-full bg-rink-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                  ${[1,2,3,4,5,6].map(n => `<option value="${n}" ${n === 2 ? 'selected' : ''}>${n}x Each</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="text-[11px] font-broadcast uppercase text-slate-400 block mb-1">Playoff Teams</label>
+                <select id="newPlayoffTeams" class="w-full bg-rink-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                  ${[2,4,6,8].map(n => `<option value="${n}" ${n === 4 ? 'selected' : ''}>Top ${n}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="text-[11px] font-broadcast uppercase text-slate-400 block mb-1">Series Format</label>
+                <select id="newSeriesLen" class="w-full bg-rink-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                  <option value="1">1-Game Elim</option>
+                  <option value="3" selected>Best-of-3</option>
+                  <option value="5">Best-of-5</option>
+                  <option value="7">Best-of-7</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-1">
+              <div class="text-[11px] font-broadcast uppercase text-slate-400">Roster Carry-Over Mode</div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="uiState.carryRostersNextSeason=true; renderAll();" class="py-2 px-3 rounded-xl border text-xs font-broadcast font-bold uppercase ${uiState.carryRostersNextSeason ? 'bg-gold-500/20 border-gold-400 text-gold-300' : 'bg-rink-950 border-slate-800 text-slate-400'}">Carry Teams &amp; Rosters (Career IDs)</button>
+                <button type="button" onclick="uiState.carryRostersNextSeason=false; renderAll();" class="py-2 px-3 rounded-xl border text-xs font-broadcast font-bold uppercase ${!uiState.carryRostersNextSeason ? 'bg-gold-500/20 border-gold-400 text-gold-300' : 'bg-rink-950 border-slate-800 text-slate-400'}">Start Fresh Empty Teams</button>
+              </div>
+            </div>
+
+            ${uiState.carryRostersNextSeason && hasTeams ? `
+              <div>
+                <div class="text-[11px] font-broadcast uppercase text-slate-400 mb-1.5">Participating Teams to Carry Over</div>
+                <div class="grid grid-cols-2 gap-1.5 bg-rink-950 p-2.5 rounded-xl border border-slate-800">
+                  ${season.teams.map(t => `<label class="flex items-center gap-2 text-xs text-white"><input type="checkbox" name="carryTeamChk" value="${t.id}" checked/>${esc(t.name)} (${esc(t.abbr)})</label>`).join('')}
+                </div>
+              </div>` : ''}
+
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-amber-400 text-rink-950 font-broadcast font-bold text-xs uppercase tracking-wider shadow-lg">
+              <i class="fa-solid fa-box-archive mr-1.5"></i>Archive Current &amp; Launch New Season
+            </button>
+          </form>
+        </div>`;
+    }
+
+    function updateCurrentSeasonRules(e) {
+      e.preventDefault();
+      const season = getActiveSeason();
+      if (!season) return;
+      season.name = document.getElementById('curSznName').value.trim() || season.name;
+      season.settings.meetingsPerOpponent = Number(document.getElementById('curMeetings').value) || 2;
+      season.settings.playoffTeams = Number(document.getElementById('curPlayoffTeams').value) || 4;
+      season.settings.seriesLength = Number(document.getElementById('curSeriesLen').value) || 3;
+
+      if (document.getElementById('curRebuildSched')?.checked && season.teams.length >= 2) {
+        season.games = generateRoundRobinGames(season.teams.map(t => t.id), season.settings.meetingsPerOpponent);
+        season.playoffs = { started: false, completed: false, championTeamId: null, runnerUpTeamId: null, rounds: [] };
+      }
+      saveLeagueData();
+      renderAll();
+      showToast('Season settings saved!', 'success');
+    }
+
+    function archiveAndCreateNewSeason(e) {
+      e.preventDefault();
+      const cur = getActiveSeason();
+      const newName = document.getElementById('newSznName').value.trim();
+      const meetings = Number(document.getElementById('newMeetings').value) || 2;
+      const playoffTeams = Number(document.getElementById('newPlayoffTeams').value) || 4;
+      const seriesLength = Number(document.getElementById('newSeriesLen').value) || 3;
+      if (!newName) return;
+
+      if (cur && cur.teams.length > 0) {
+        cur.status = 'archived';
+        if (!cur.playoffs.championTeamId) {
+          const top = computeStandings(cur, 'regular')[0];
+          if (top) { cur.playoffs.completed = true; cur.playoffs.championTeamId = top.teamId; }
+        }
+      }
+
+      let nextTeams = [];
+      if (uiState.carryRostersNextSeason && cur) {
+        const selectedIds = Array.from(document.querySelectorAll('input[name="carryTeamChk"]:checked')).map(el => el.value);
+        nextTeams = JSON.parse(JSON.stringify(cur.teams.filter(t => selectedIds.includes(t.id))));
+      }
+
+      const newSzn = {
+        id: uid('season'),
+        name: newName,
+        status: 'active',
+        settings: { meetingsPerOpponent: meetings, playoffTeams, seriesLength },
+        teams: nextTeams,
+        games: nextTeams.length >= 2 ? generateRoundRobinGames(nextTeams.map(t => t.id), meetings) : [],
+        playoffs: { started: false, completed: false, championTeamId: null, runnerUpTeamId: null, rounds: [] }
+      };
+
+      leagueData.seasons = leagueData.seasons.filter(s => s.teams.length > 0 || s.id !== cur?.id);
+      leagueData.seasons.push(newSzn);
+      leagueData.activeSeasonId = newSzn.id;
+      uiState.viewingSeasonId = newSzn.id;
+      saveLeagueData();
+      renderAll();
+      showToast(`Archived previous season & launched ${newName}!`, 'success');
+    }
+
+    /* ---------------- 15D. ADMIN BACKUPS, HTML EXPORT & 1-CLICK RESET ---------------- */
+    function renderAdminBackups() {
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="glass-panel rounded-2xl p-5 space-y-4">
+            <h3 class="font-display text-2xl uppercase text-white">League Backup, Sync &amp; GitHub HTML Export</h3>
+            <p class="text-xs text-slate-400">Export your entire multi-season HGNHL database as JSON to share across devices, or download this standalone <code class="text-ice-400">index.html</code> file directly for GitHub Pages.</p>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="exportLeagueJson()" class="px-4 py-2.5 rounded-xl bg-ice-500 text-rink-950 font-broadcast font-bold text-xs uppercase tracking-wider">
+                <i class="fa-solid fa-download mr-1.5"></i>Export League JSON
+              </button>
+              <label class="px-4 py-2.5 rounded-xl bg-rink-800 hover:bg-rink-700 border border-slate-700 text-white font-broadcast font-bold text-xs uppercase tracking-wider cursor-pointer">
+                <i class="fa-solid fa-upload mr-1.5"></i>Import League JSON
+                <input type="file" accept=".json,application/json" onchange="importLeagueJson(event)" class="hidden"/>
+              </label>
+              <button onclick="downloadStandaloneHtml()" class="px-4 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-300 font-broadcast font-bold text-xs uppercase tracking-wider">
+                <i class="fa-brands fa-github mr-1.5"></i>Download Standalone index.html
+              </button>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-5 space-y-4 border border-rose-500/30">
+            <h3 class="font-display text-2xl uppercase text-rose-400">1-Click League Reset Controls</h3>
+            <p class="text-xs text-slate-400">Ready to clear the pre-loaded sample season and build your real HGNHL clubs from scratch, or want to restore the demo league?</p>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="resetToBlankLeague()" class="px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-broadcast font-bold text-xs uppercase tracking-wider">
+                <i class="fa-solid fa-eraser mr-1.5"></i>1-Click Reset to Blank League
+              </button>
+              <button onclick="restoreSampleLeague()" class="px-4 py-2.5 rounded-xl bg-gold-500/20 hover:bg-gold-500/30 border border-gold-500/40 text-gold-300 font-broadcast font-bold text-xs uppercase tracking-wider">
+                <i class="fa-solid fa-rotate mr-1.5"></i>Restore Sample HGNHL League
+              </button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function exportLeagueJson() {
+      const blob = new Blob([JSON.stringify(leagueData, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `hgnhl_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('Exported HGNHL JSON backup!', 'success');
+    }
+
+    function importLeagueJson(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.seasons)) throw new Error('Invalid HGNHL file');
+          leagueData = parsed;
+          uiState.viewingSeasonId = leagueData.activeSeasonId;
+          saveLeagueData();
+          renderAll();
+          showToast('League backup imported successfully!', 'success');
+        } catch (err) {
+          showToast('Invalid JSON backup file.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadStandaloneHtml() {
+      const docClone = document.documentElement.cloneNode(true);
+      // Clean transient runtime DOM before exporting clean index.html
+      const vp = docClone.querySelector('#appViewport'); if (vp) vp.innerHTML = '';
+      const tk = docClone.querySelector('#broadcastTicker'); if (tk) tk.innerHTML = '';
+      const tc = docClone.querySelector('#toastContainer'); if (tc) tc.innerHTML = '';
+      const htmlString = '<!DOCTYPE html>\n' + docClone.outerHTML;
+      const blob = new Blob([htmlString], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'index.html';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('Downloaded GitHub-ready index.html!', 'success');
+    }
+
+    function resetToBlankLeague() {
+      openConfirmModal('Reset to Blank League', 'Clear all sample teams, players, archives, and scores to start your real HGNHL league from scratch?', 'Reset to Blank', () => {
+        const blankSeason = {
+          id: 'season_1',
+          name: 'Season 1',
+          status: 'active',
+          settings: { meetingsPerOpponent: 2, playoffTeams: 4, seriesLength: 3 },
+          teams: [],
+          games: [],
+          playoffs: { started: false, completed: false, championTeamId: null, runnerUpTeamId: null, rounds: [] }
+        };
+        leagueData = { version: 1, activeSeasonId: 'season_1', playersDirectory: [], seasons: [blankSeason] };
+        uiState.viewingSeasonId = 'season_1';
+        uiState.adminSubTab = 'teams';
+        saveLeagueData();
+        renderAll();
+        showToast('League reset! Add your real HGNHL teams & rosters now.', 'success');
+      });
+    }
+
+    function restoreSampleLeague() {
+      openConfirmModal('Restore Sample HGNHL League', 'Replace current data with the pre-loaded HGNHL sample seasons?', 'Restore Sample', () => {
+        leagueData = createSampleLeagueData();
+        uiState.viewingSeasonId = leagueData.activeSeasonId;
+        saveLeagueData();
+        renderAll();
+        showToast('Sample HGNHL seasons restored!', 'success');
+      });
+    }
+
+    /* ============================================================================
+       16. INITIALIZE APP ON LOAD
+       ============================================================================ */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadLeagueData();
+      uiState.viewingSeasonId = leagueData.activeSeasonId;
+      renderAll();
+    });
+  </script>
+</body>
+</html>
