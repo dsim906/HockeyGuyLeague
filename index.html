@@ -262,6 +262,8 @@
        ============================================================================ */
     const STORAGE_KEY = 'HGNHL_LEAGUE_DATA_V1';
     const LEGACY_STORAGE_KEYS = ['hgnhl_league_v1'];
+    const SYNC_CONFIG_KEY = 'HGNHL_SYNC_CONFIG_V1';
+    const LAST_PUBLISHED_KEY = 'HGNHL_LAST_PUBLISHED_AT';
     const ADMIN_ACCESS_TOKEN = 'MDMxMzE1';
 
     const uiState = {
@@ -270,6 +272,7 @@
       adminUnlocked: sessionStorage.getItem('hgnhl_admin_unlocked') === '1',
       adminSubTab: 'scorekeeper',
       syncSource: 'Local Browser',
+      syncBusy: false,
       recView: 'both',
       // Scoreboard filters
       sbPhase: 'all',
@@ -299,8 +302,8 @@
     };
 
     let leagueData = null;
+    let _autoPublishTimer = null;
 
-    // Live Single-Game Scorekeeper & Arena Jumbotron State
     const liveGame = {
       initialized: false,
       seasonId: null,
@@ -327,7 +330,196 @@
     };
 
     function uid(prefix = 'id') {
-      return `${prefix}_${Math.random().toString(36).slice(2, 9)}_${Date.now().toString(36)}`;
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function getSyncConfig() {
+      const defaults = { owner: 'dsim906', repo: '', branch: 'main', path: 'league-data.json', token: '', autoPublish: false };
+      try {
+        const raw = localStorage.getItem(SYNC_CONFIG_KEY);
+        if (!raw) return defaults;
+        return Object.assign(defaults, JSON.parse(raw));
+      } catch (_) {
+        return defaults;
+      }
+    }
+
+    function isSyncConfigured(cfg = getSyncConfig()) {
+      return Boolean(cfg.owner?.trim() && cfg.repo?.trim() && cfg.token?.trim());
+    }
+
+    function getLastPublishedAt() {
+      return Number(localStorage.getItem(LAST_PUBLISHED_KEY)) || 0;
+    }
+
+    function setLastPublishedAt(ts) {
+      localStorage.setItem(LAST_PUBLISHED_KEY, String(Number(ts) || Date.now()));
+    }
+
+    function hasUnsyncedChanges() {
+      const updated = Number(leagueData?.updatedAt) || 0;
+      const published = getLastPublishedAt();
+      return updated > published;
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function base64ToUtf8(b64) {
+      const bin = atob(String(b64 || '').replace(/\s/g, ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    async function publishToGitHub(silent = false) {
+      const cfg = getSyncConfig();
+      if (!isSyncConfigured(cfg)) {
+        uiState.adminSubTab = 'sync';
+        renderAll();
+        showToast('Enter your GitHub Repo & Token once under GitHub Sync to enable 1-click publishing.', 'warning');
+        return false;
+      }
+      if (uiState.syncBusy) return false;
+      uiState.syncBusy = true;
+      renderAll();
+
+      try {
+        const owner = encodeURIComponent(cfg.owner.trim());
+        const repo = encodeURIComponent(cfg.repo.trim());
+        const branch = (cfg.branch || 'main').trim();
+        const path = (cfg.path || 'league-data.json').trim().replace(/^\/+/, '');
+        const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
+        const headers = {
+          'Accept': 'application/vnd.github+json',
+          'Authorization': `Bearer ${cfg.token.trim()}`,
+          'X-GitHub-Api-Version': '2022-11-28'
+        };
+
+        // 1. Check for existing file SHA so GitHub updates the file cleanly
+        let existingSha = null;
+        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`, { headers, cache: 'no-store' });
+        if (getRes.ok) {
+          const meta = await getRes.json();
+          existingSha = meta.sha || null;
+        } else if (getRes.status !== 404) {
+          const errBody = await getRes.json().catch(() => ({}));
+          throw new Error(errBody.message || `GitHub lookup failed (${getRes.status})`);
+        }
+
+        // 2. Stamp timestamp & commit league-data.json directly to repo
+        const nowTs = Date.now();
+        leagueData.updatedAt = nowTs;
+        saveLeagueData(false);
+
+        const payload = {
+          message: `HGNHL Live Sync (${new Date(nowTs).toLocaleString()})`,
+          content: utf8ToBase64(JSON.stringify(leagueData, null, 2)),
+          branch
+        };
+        if (existingSha) payload.sha = existingSha;
+
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers: { ...headers, 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!putRes.ok) {
+          const errBody = await putRes.json().catch(() => ({}));
+          throw new Error(errBody.message || `GitHub publish failed (${putRes.status})`);
+        }
+
+        setLastPublishedAt(nowTs);
+        uiState.syncSource = `GitHub Cloud (${cfg.owner}/${cfg.repo})`;
+        if (!silent) showToast('Published live to GitHub! Other computers will now load these updates.', 'success');
+        return true;
+      } catch (err) {
+        console.error('GitHub Sync Publish Error:', err);
+        showToast(`Publish failed: ${err.message}`, 'error');
+        return false;
+      } finally {
+        uiState.syncBusy = false;
+        renderAll();
+      }
+    }
+
+    async function pullFromGitHub() {
+      const cfg = getSyncConfig();
+      if (!isSyncConfigured(cfg)) {
+        return manualReloadGitHubJson();
+      }
+      if (uiState.syncBusy) return false;
+      uiState.syncBusy = true;
+      renderAll();
+
+      try {
+        const owner = encodeURIComponent(cfg.owner.trim());
+        const repo = encodeURIComponent(cfg.repo.trim());
+        const branch = (cfg.branch || 'main').trim();
+        const path = (cfg.path || 'league-data.json').trim().replace(/^\/+/, '');
+        const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`;
+
+        const res = await fetch(apiUrl, {
+          headers: {
+            'Accept': 'application/vnd.github+json',
+            'Authorization': `Bearer ${cfg.token.trim()}`,
+            'X-GitHub-Api-Version': '2022-11-28'
+          },
+          cache: 'no-store'
+        });
+
+        if (!res.ok) {
+          const errBody = await res.json().catch(() => ({}));
+          throw new Error(errBody.message || `Could not read ${path} (${res.status})`);
+        }
+
+        const meta = await res.json();
+        const decoded = JSON.parse(base64ToUtf8(meta.content));
+        const remote = normalizeAndMigrateLeagueData(decoded);
+        if (!remote) throw new Error('Cloud file is not valid HGNHL league data.');
+
+        leagueData = remote;
+        uiState.viewingSeasonId = leagueData.activeSeasonId;
+        uiState.syncSource = `GitHub Cloud (${cfg.owner}/${cfg.repo})`;
+        saveLeagueData(false);
+        setLastPublishedAt(leagueData.updatedAt || Date.now());
+        initLiveGameDefault();
+        showToast('Pulled latest league data directly from GitHub Cloud!', 'success');
+        return true;
+      } catch (err) {
+        console.error('GitHub Sync Pull Error:', err);
+        showToast(`Pull failed: ${err.message}`, 'error');
+        return false;
+      } finally {
+        uiState.syncBusy = false;
+        renderAll();
+      }
+    }
+
+    function saveSyncConfigForm(e) {
+      e.preventDefault();
+      const cfg = {
+        owner: (document.getElementById('ghOwner')?.value || '').trim(),
+        repo: (document.getElementById('ghRepo')?.value || '').trim(),
+        branch: (document.getElementById('ghBranch')?.value || 'main').trim() || 'main',
+        path: (document.getElementById('ghPath')?.value || 'league-data.json').trim() || 'league-data.json',
+        token: (document.getElementById('ghToken')?.value || '').trim(),
+        autoPublish: Boolean(document.getElementById('ghAutoPublish')?.checked)
+      };
+      localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(cfg));
+      renderAll();
+      showToast('1-Click Cloud Sync settings saved in this browser!', 'success');
+    }
+
+    function clearSyncConfig() {
+      localStorage.removeItem(SYNC_CONFIG_KEY);
+      renderAll();
+      showToast('Disconnected GitHub token from this browser.', 'info');
     }
 
     // Non-destructive schema migration so future index.html code updates retain all league data
@@ -452,6 +644,13 @@
         if (!leagueData) return;
         if (bumpTimestamp) leagueData.updatedAt = Date.now();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(leagueData));
+        if (bumpTimestamp && uiState.adminUnlocked) {
+          const cfg = getSyncConfig();
+          if (cfg.autoPublish && isSyncConfigured(cfg)) {
+            clearTimeout(_autoPublishTimer);
+            _autoPublishTimer = setTimeout(() => { publishToGitHub(true); }, 900);
+          }
+        }
       } catch (e) { console.error(e); }
     }
 
@@ -3306,19 +3505,33 @@
 
     function renderAdminPage() {
       const activeSeason = getActiveSeason();
+      const syncReady = isSyncConfigured();
+      const dirty = hasUnsyncedChanges();
       return `
         <div class="space-y-5">
-          <div class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border border-gold-500/30">
-            <div>
-              <div class="text-xs font-broadcast uppercase tracking-widest text-gold-400">Commissioner Control Center &bull; Active Season: ${esc(activeSeason?.name || 'None')}</div>
-              <h2 class="font-display text-3xl sm:text-4xl font-bold uppercase text-white leading-none mt-1">HGNHL Admin HQ</h2>
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4 border border-gold-500/30">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div>
+                <div class="text-xs font-broadcast uppercase tracking-widest text-gold-400">Commissioner Control Center &bull; Active Season: ${esc(activeSeason?.name || 'None')}</div>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold uppercase text-white leading-none mt-1">HGNHL Admin HQ</h2>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="publishToGitHub(false)" ${uiState.syncBusy ? 'disabled' : ''} class="px-4 py-2 rounded-xl font-broadcast font-bold text-xs uppercase tracking-wider shadow-lg transition flex items-center gap-1.5 ${syncReady ? (dirty ? 'bg-gradient-to-r from-emerald-500 to-ice-500 text-rink-950 hover:opacity-95' : 'bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 hover:bg-emerald-500/30') : 'bg-rink-800 border border-ice-500/40 text-ice-300 hover:bg-rink-700'}">
+                  <i class="fa-solid ${uiState.syncBusy ? 'fa-spinner fa-spin' : 'fa-cloud-arrow-up'}"></i>
+                  <span>${uiState.syncBusy ? 'Syncing...' : syncReady ? (dirty ? 'Publish Live Now (1-Click)' : 'Synced Live ✓') : 'Setup 1-Click Cloud Sync'}</span>
+                </button>
+                ${syncReady ? `
+                  <button onclick="pullFromGitHub()" ${uiState.syncBusy ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl bg-rink-800 hover:bg-rink-700 border border-slate-700 text-xs font-broadcast font-bold uppercase text-ice-300 flex items-center gap-1.5" title="Pull newest data committed from another computer">
+                    <i class="fa-solid fa-cloud-arrow-down"></i><span>Pull Cloud</span>
+                  </button>` : ''}
+              </div>
             </div>
-            <div class="flex flex-wrap gap-1.5">
+            <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-800/80">
               ${[
                 ['scorekeeper', 'fa-clipboard-check', '1. Box Score Upload'],
                 ['teams', 'fa-users-gear', '2. Teams & Rosters'],
                 ['season', 'fa-calendar-plus', '3. Season & Archive'],
-                ['sync', 'fa-code-branch', '4. GitHub Sync & Reset']
+                ['sync', 'fa-code-branch', '4. 1-Click Sync & Reset']
               ].map(([key, ic, lbl]) => `
                 <button onclick="uiState.adminSubTab='${key}'; renderAll();" class="px-3.5 py-2 rounded-xl font-broadcast font-bold text-xs uppercase tracking-wider border transition ${uiState.adminSubTab === key ? 'bg-gold-500 text-rink-950 border-gold-400' : 'bg-rink-900 text-slate-200 border-slate-700 hover:border-gold-400/50'}">
                   <i class="fa-solid ${ic} mr-1.5"></i>${lbl}
@@ -3737,123 +3950,194 @@
     function regenerateSeasonSchedule(e) {
       e.preventDefault();
       const season = getActiveSeason();
-      if (!season || season.teams.length < 2) {
-        showToast('Create at least 2 teams before generating a schedule.', 'error');
+      if (!season) return;
+      season.name = document.getElementById('cfgSeasonName').value.trim() || season.name;
+      season.settings.meetingsPerOpponent = Number(document.getElementById('cfgMeetings').value) || 2;
+      season.settings.playoffTeams = Number(document.getElementById('cfgPlayoffTeams').value) || 4;
+      season.settings.seriesLength = Number(document.getElementById('cfgSeriesLen').value) || 3;
+
+      if (season.teams.length < 2) {
+        saveLeagueData();
+        renderAll();
+        showToast('Settings saved. Add at least 2 teams to generate a schedule.', 'warning');
         return;
       }
-      const name = document.getElementById('cfgSeasonName').value.trim();
-      const meetings = Number(document.getElementById('cfgMeetings').value) || 2;
-      const pTeams = Number(document.getElementById('cfgPlayoffTeams').value) || 4;
-      const sLen = Number(document.getElementById('cfgSeriesLen').value) || 3;
 
-      openConfirmModal('Rebuild Season Schedule?', 'This will generate a fresh round-robin schedule and reset current-season game scores.', 'Generate Schedule', () => {
-        season.name = name || season.name;
-        season.settings = { meetingsPerOpponent: meetings, playoffTeams: pTeams, seriesLength: sLen };
-        season.games = generateRoundRobinGames(season.teams.map(t => t.id), meetings);
-        season.playoffs = { started: false, completed: false, championTeamId: null, runnerUpTeamId: null, rounds: [] };
-        saveLeagueData();
-        initLiveGameDefault();
-        renderAll();
-        showToast(`Generated ${season.games.length}-game schedule!`, 'success');
-      });
+      season.games = generateRoundRobinGames(
+        season.teams.map(t => t.id),
+        season.settings.meetingsPerOpponent
+      );
+      season.playoffs = { started: false, completed: false, championTeamId: null, runnerUpTeamId: null, rounds: [] };
+      uiState.skSelectedGameId = season.games[0]?.id || null;
+      saveLeagueData();
+      initLiveGameDefault();
+      renderAll();
+      showToast(`Generated ${season.games.length}-game schedule for ${season.name}!`, 'success');
     }
 
     function adminStartPlayoffsNow() {
       const season = getActiveSeason();
-      if (!season || season.playoffs.started) return;
+      if (!season || season.teams.length < 2) return;
       startOfficialPlayoffs(season);
+      syncPlayoffProgression(season);
       saveLeagueData();
       renderAll();
-      showToast('Official HGNHL Postseason Bracket generated!', 'success');
+      showToast('Official Postseason Tournament Bracket is now LIVE!', 'success');
     }
 
     function archiveAndStartNewSeason(e) {
       e.preventDefault();
       const current = getActiveSeason();
+      if (!current) return;
       const title = document.getElementById('newSeasonTitle').value.trim() || `Season ${leagueData.seasons.length + 1}`;
-      const carry = document.getElementById('carryRostersChk').checked;
+      const carryRosters = Boolean(document.getElementById('carryRostersChk')?.checked);
 
-      if (current) current.status = 'archived';
-      const nextTeams = carry && current ? JSON.parse(JSON.stringify(current.teams)) : [];
-      const settings = current ? { ...current.settings } : { meetingsPerOpponent: 2, playoffTeams: 4, seriesLength: 3 };
-      const newId = uid('season');
+      current.status = 'archived';
+      const newTeams = carryRosters ? JSON.parse(JSON.stringify(current.teams)) : [];
+      const newSettings = { ...current.settings };
+      const newGames = newTeams.length >= 2
+        ? generateRoundRobinGames(newTeams.map(t => t.id), Number(newSettings.meetingsPerOpponent) || 2)
+        : [];
+
       const nextSeason = {
-        id: newId,
+        id: uid('season'),
         name: title,
         status: 'active',
-        settings,
-        teams: nextTeams,
-        games: nextTeams.length >= 2 ? generateRoundRobinGames(nextTeams.map(t => t.id), settings.meetingsPerOpponent) : [],
+        settings: newSettings,
+        teams: newTeams,
+        games: newGames,
         playoffs: { started: false, completed: false, championTeamId: null, runnerUpTeamId: null, rounds: [] }
       };
+
       leagueData.seasons.push(nextSeason);
-      leagueData.activeSeasonId = newId;
-      uiState.viewingSeasonId = newId;
+      leagueData.activeSeasonId = nextSeason.id;
+      uiState.viewingSeasonId = nextSeason.id;
+      uiState.skSelectedGameId = newGames[0]?.id || null;
       saveLeagueData();
       initLiveGameDefault();
       renderAll();
-      showToast(`Archived previous season and launched ${title}!`, 'success');
+      showToast(`Archived ${current.name} and launched ${nextSeason.name}!`, 'success');
     }
 
-    /* ---------------- ADMIN SUB-TAB 4: ZERO-BACKEND GITHUB SYNC & RESET ---------------- */
+    /* ---------------- ADMIN SUB-TAB 4: 1-CLICK CROSS-COMPUTER SYNC & RESET ---------------- */
     function renderAdminSyncTab() {
+      const cfg = getSyncConfig();
+      const syncReady = isSyncConfigured(cfg);
+      const dirty = hasUnsyncedChanges();
       const lastSavedStr = leagueData?.updatedAt ? new Date(leagueData.updatedAt).toLocaleString() : 'Not saved yet';
+      const lastPubTs = getLastPublishedAt();
+      const lastPubStr = lastPubTs ? new Date(lastPubTs).toLocaleString() : 'Not published from this browser yet';
+
       return `
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <!-- Zero-Backend GitHub Repo Sync Card -->
-          <div class="glass-panel rounded-2xl p-5 space-y-4 border border-ice-500/35">
-            <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-xl bg-ice-500/15 border border-ice-500/40 text-ice-400 text-xl flex items-center justify-center">
-                <i class="fa-brands fa-github"></i>
+          <!-- 1-Click Cross-Computer Cloud Sync (GitHub API) -->
+          <div class="glass-panel rounded-2xl p-5 space-y-4 border border-ice-500/40">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-ice-500/15 border border-ice-500/40 text-ice-400 text-xl flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-cloud-arrow-up"></i>
+                </div>
+                <div>
+                  <div class="text-xs font-broadcast uppercase tracking-widest text-ice-400">Cross-Computer Live Publishing</div>
+                  <h3 class="font-display text-3xl uppercase text-white leading-none">1-Click GitHub Cloud Sync</h3>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-broadcast font-bold uppercase ${syncReady ? (dirty ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40') : 'bg-slate-800 text-slate-400'}">
+                ${syncReady ? (dirty ? 'Unsynced Edits' : 'Live Synced') : 'Setup Needed'}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 px-3 py-2.5 rounded-xl bg-rink-950/85 border border-slate-800 text-xs">
+              <div class="text-slate-300"><i class="fa-solid fa-database text-ice-400 mr-1.5"></i>Source: <strong class="text-white">${esc(uiState.syncSource)}</strong></div>
+              <div class="text-slate-400">Last Edit: <strong class="text-slate-200">${esc(lastSavedStr)}</strong></div>
+              <div class="sm:col-span-2 text-slate-400">Last Cloud Publish: <strong class="text-emerald-300">${esc(lastPubStr)}</strong></div>
+            </div>
+
+            <div class="flex flex-wrap gap-2.5">
+              <button onclick="publishToGitHub(false)" ${uiState.syncBusy ? 'disabled' : ''} class="flex-1 min-w-[190px] px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-ice-500 hover:opacity-95 text-rink-950 font-broadcast font-bold text-xs uppercase tracking-wider shadow-lg">
+                <i class="fa-solid ${uiState.syncBusy ? 'fa-spinner fa-spin' : 'fa-bolt'} mr-1.5"></i>${uiState.syncBusy ? 'Publishing...' : 'Publish Live Now (1-Click)'}
+              </button>
+              <button onclick="pullFromGitHub()" ${uiState.syncBusy ? 'disabled' : ''} class="px-4 py-3 rounded-xl bg-rink-800 hover:bg-rink-700 border border-slate-700 text-xs font-broadcast font-bold uppercase text-ice-300">
+                <i class="fa-solid fa-cloud-arrow-down mr-1.5"></i>Pull Latest Cloud Data
+              </button>
+            </div>
+
+            <!-- One-Time Connection Settings (Stored Locally in Admin Browser Only) -->
+            <form onsubmit="saveSyncConfigForm(event)" class="space-y-3 pt-3 border-t border-slate-800 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-broadcast font-bold uppercase tracking-wider text-slate-300">One-Time GitHub Connection (Private to This Browser)</span>
+                ${syncReady ? `<button type="button" onclick="clearSyncConfig()" class="text-rose-400 hover:text-rose-200 font-broadcast uppercase">Disconnect</button>` : ''}
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="text-[11px] font-broadcast uppercase text-slate-400 block mb-1">GitHub Username</label>
+                  <input id="ghOwner" required value="${esc(cfg.owner)}" placeholder="dsim906" class="w-full bg-rink-950 border border-slate-700 rounded-xl px-3 py-2 text-white"/>
+                </div>
+                <div>
+                  <label class="text-[11px] font-broadcast uppercase text-slate-400 block mb-1">Repository Name</label>
+                  <input id="ghRepo" required value="${esc(cfg.repo)}" placeholder="e.g. hgnhl" class="w-full bg-rink-950 border border-slate-700 rounded-xl px-3 py-2 text-white"/>
+                </div>
+                <div>
+                  <label class="text-[11px] font-broadcast uppercase text-slate-400 block mb-1">Branch</label>
+                  <input id="ghBranch" value="${esc(cfg.branch)}" placeholder="main" class="w-full bg-rink-950 border border-slate-700 rounded-xl px-3 py-2 text-white"/>
+                </div>
+                <div>
+                  <label class="text-[11px] font-broadcast uppercase text-slate-400 block mb-1">Data File Path</label>
+                  <input id="ghPath" value="${esc(cfg.path)}" placeholder="league-data.json" class="w-full bg-rink-950 border border-slate-700 rounded-xl px-3 py-2 text-white"/>
+                </div>
               </div>
               <div>
-                <div class="text-xs font-broadcast uppercase tracking-widest text-ice-400">Zero-Backend Multi-Device Publishing</div>
-                <h3 class="font-display text-3xl uppercase text-white leading-none">GitHub Pages <code class="text-ice-400">league-data.json</code> Sync</h3>
+                <label class="text-[11px] font-broadcast uppercase text-slate-400 block mb-1">GitHub Personal Access Token (Fine-Grained: Contents Read &amp; Write)</label>
+                <input id="ghToken" type="password" autocomplete="off" required value="${esc(cfg.token)}" placeholder="github_pat_..." class="w-full bg-rink-950 border border-slate-700 rounded-xl px-3 py-2 text-white"/>
               </div>
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-200">
-              <span><i class="fa-solid fa-database mr-1.5"></i>Active Data Source: <strong>${esc(uiState.syncSource)}</strong></span>
-              <span class="text-slate-400">Updated: ${esc(lastSavedStr)}</span>
-            </div>
-            <p class="text-xs text-slate-300 leading-relaxed">
-              <strong>Code Updates Safe:</strong> Your league data lives separately in permanent browser storage (<code>HGNHL_LEAGUE_DATA_V1</code>) and your repository's <code>league-data.json</code> file—uploading a new <code>index.html</code> will <strong>never</strong> erase or overwrite your teams, stats, or archives.
-            </p>
-            <ol class="text-xs text-slate-300 space-y-1.5 list-decimal list-inside bg-rink-950/80 p-3.5 rounded-xl border border-slate-800">
-              <li>Enter scores, rosters, or live games here in Admin HQ.</li>
-              <li>Click <strong>Export <code>league-data.json</code></strong> below.</li>
-              <li>Commit <code>league-data.json</code> into the same GitHub folder as <code>index.html</code> so every device sees your latest updates.</li>
-            </ol>
-            <div class="flex flex-wrap gap-2.5">
-              <button onclick="exportLeagueJsonFile()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-ice-600 to-ice-500 text-rink-950 font-broadcast font-bold text-xs uppercase tracking-wider shadow-lg">
-                <i class="fa-solid fa-download mr-1.5"></i>Export league-data.json
-              </button>
-              <label class="px-4 py-2.5 rounded-xl bg-rink-800 hover:bg-rink-700 border border-slate-700 text-xs font-broadcast font-bold uppercase text-white cursor-pointer">
-                <i class="fa-solid fa-upload mr-1.5 text-ice-400"></i>Import .JSON
-                <input type="file" accept=".json,application/json" onchange="importLeagueJsonFile(event)" class="hidden"/>
+              <label class="flex items-center gap-2 p-2.5 rounded-xl bg-rink-950 border border-slate-800 text-slate-200 cursor-pointer">
+                <input id="ghAutoPublish" type="checkbox" ${cfg.autoPublish ? 'checked' : ''} />
+                <span><strong>Auto-Publish to Cloud</strong> automatically whenever I save a score, team, or roster change</span>
               </label>
-              <button onclick="manualReloadGitHubJson()" class="px-4 py-2.5 rounded-xl bg-rink-800 hover:bg-rink-700 border border-slate-700 text-xs font-broadcast font-bold uppercase text-emerald-300">
-                <i class="fa-solid fa-cloud-arrow-down mr-1.5"></i>Fetch Repo JSON
+              <button type="submit" class="px-4 py-2 rounded-xl bg-ice-500/20 hover:bg-ice-500/30 border border-ice-400/50 text-ice-300 font-broadcast font-bold uppercase tracking-wider">
+                <i class="fa-solid fa-floppy-disk mr-1.5"></i>Save Cloud Connection
               </button>
-            </div>
+              <p class="text-[11px] text-slate-400 leading-relaxed">
+                <strong>Quick Setup:</strong> On GitHub, go to <em>Settings &rarr; Developer settings &rarr; Personal access tokens &rarr; Fine-grained tokens &rarr; Generate new token</em>, select only your HGNHL repository, and set <strong>Repository permissions &rarr; Contents: Read and write</strong>. Your token stays strictly inside this browser and is never exported to <code>league-data.json</code> or public visitors.
+              </p>
+            </form>
           </div>
 
-          <!-- Standalone HTML Export & 1-Click League Resets -->
-          <div class="glass-panel rounded-2xl p-5 space-y-4">
-            <div>
-              <div class="text-xs font-broadcast uppercase tracking-widest text-gold-400">HTML Export &amp; League Initialization</div>
-              <h3 class="font-display text-3xl uppercase text-white leading-none mt-1">Standalone HTML &amp; 1-Click Reset</h3>
-              <p class="text-xs text-slate-400 mt-1">Download this complete single-file <code>index.html</code> for GitHub Pages, clear out the sample season for your real HGNHL teams, or restore the sample league anytime.</p>
+          <!-- Manual Backup, Standalone HTML Export & 1-Click League Resets -->
+          <div class="glass-panel rounded-2xl p-5 space-y-5">
+            <div class="space-y-3">
+              <div>
+                <div class="text-xs font-broadcast uppercase tracking-widest text-gold-400">Manual Fallback &amp; Offline Backups</div>
+                <h3 class="font-display text-3xl uppercase text-white leading-none mt-1">Export / Import &amp; Standalone HTML</h3>
+                <p class="text-xs text-slate-400 mt-1">Your league data stays in permanent storage (<code>HGNHL_LEAGUE_DATA_V1</code>) and <code>league-data.json</code>, so updating <code>index.html</code> will never erase your league.</p>
+              </div>
+              <div class="flex flex-wrap gap-2.5">
+                <button onclick="exportLeagueJsonFile()" class="px-4 py-2.5 rounded-xl bg-rink-800 hover:bg-rink-700 border border-ice-500/40 text-xs font-broadcast font-bold uppercase text-ice-300">
+                  <i class="fa-solid fa-download mr-1.5"></i>Export league-data.json
+                </button>
+                <label class="px-4 py-2.5 rounded-xl bg-rink-800 hover:bg-rink-700 border border-slate-700 text-xs font-broadcast font-bold uppercase text-white cursor-pointer">
+                  <i class="fa-solid fa-upload mr-1.5 text-ice-400"></i>Import .JSON
+                  <input type="file" accept=".json,application/json" onchange="importLeagueJsonFile(event)" class="hidden"/>
+                </label>
+                <button onclick="downloadStandaloneHtml()" class="px-4 py-2.5 rounded-xl bg-gold-500/20 hover:bg-gold-500/30 border border-gold-400/50 text-gold-300 font-broadcast font-bold text-xs uppercase tracking-wider">
+                  <i class="fa-solid fa-file-code mr-1.5"></i>Download index.html
+                </button>
+              </div>
             </div>
-            <div class="flex flex-wrap gap-2.5 pt-2">
-              <button onclick="downloadStandaloneHtml()" class="px-4 py-2.5 rounded-xl bg-gold-500/20 hover:bg-gold-500/30 border border-gold-400/50 text-gold-300 font-broadcast font-bold text-xs uppercase tracking-wider">
-                <i class="fa-solid fa-file-code mr-1.5"></i>Download Standalone index.html
-              </button>
-              <button onclick="confirmResetToBlankLeague()" class="px-4 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 font-broadcast font-bold text-xs uppercase tracking-wider">
-                <i class="fa-solid fa-eraser mr-1.5"></i>1-Click Reset to Blank League
-              </button>
-              <button onclick="confirmRestoreSampleLeague()" class="px-4 py-2.5 rounded-xl bg-rink-800 hover:bg-rink-700 border border-slate-700 text-slate-200 font-broadcast font-bold text-xs uppercase tracking-wider">
-                <i class="fa-solid fa-rotate mr-1.5"></i>Restore Sample HGNHL League
-              </button>
+
+            <div class="pt-4 border-t border-slate-800 space-y-3">
+              <div>
+                <div class="text-xs font-broadcast uppercase tracking-widest text-rose-400">League Initialization &amp; Reset</div>
+                <p class="text-xs text-slate-400 mt-1">Clear the sample season to start fresh with your real HGNHL teams, or restore the 2-season sample league anytime.</p>
+              </div>
+              <div class="flex flex-wrap gap-2.5">
+                <button onclick="confirmResetToBlankLeague()" class="px-4 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 font-broadcast font-bold text-xs uppercase tracking-wider">
+                  <i class="fa-solid fa-eraser mr-1.5"></i>1-Click Reset to Blank League
+                </button>
+                <button onclick="confirmRestoreSampleLeague()" class="px-4 py-2.5 rounded-xl bg-rink-800 hover:bg-rink-700 border border-slate-700 text-slate-200 font-broadcast font-bold text-xs uppercase tracking-wider">
+                  <i class="fa-solid fa-rotate mr-1.5"></i>Restore Sample HGNHL League
+                </button>
+              </div>
             </div>
           </div>
         </div>`;
