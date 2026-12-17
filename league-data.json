@@ -1,0 +1,27 @@
+{
+  "version": 3,
+  "updatedAt": 1797550969306,
+  "activeSeasonId": "season_1",
+  "playersDirectory": [],
+  "seasons": [
+    {
+      "id": "season_1",
+      "name": "Season 1: HGNHL Inaugural Season",
+      "status": "active",
+      "settings": {
+        "meetingsPerOpponent": 2,
+        "playoffTeams": 4,
+        "seriesLength": 3
+      },
+      "teams": [],
+      "games": [],
+      "playoffs": {
+        "started": false,
+        "completed": false,
+        "championTeamId": null,
+        "runnerUpTeamId": null,
+        "rounds": []
+      }
+    }
+  ]
+}
