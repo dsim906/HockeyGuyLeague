@@ -260,8 +260,9 @@
     /* ============================================================================
        1. CONSTANTS, RUNTIME UI STATE & STORAGE
        ============================================================================ */
-    const STORAGE_KEY = 'hgnhl_league_v1';
-    const ADMIN_PIN = '031315';
+    const STORAGE_KEY = 'HGNHL_LEAGUE_DATA_V1';
+    const LEGACY_STORAGE_KEYS = ['hgnhl_league_v1'];
+    const ADMIN_ACCESS_TOKEN = 'MDMxMzE1';
 
     const uiState = {
       activeTab: 'hub',
@@ -329,41 +330,102 @@
       return `${prefix}_${Math.random().toString(36).slice(2, 9)}_${Date.now().toString(36)}`;
     }
 
+    // Non-destructive schema migration so future index.html code updates retain all league data
+    function normalizeAndMigrateLeagueData(data) {
+      if (!data || !Array.isArray(data.seasons) || data.seasons.length === 0) return null;
+      data.version = Math.max(Number(data.version) || 2, 3);
+      data.updatedAt = Number(data.updatedAt) || Date.now();
+      if (!Array.isArray(data.playersDirectory)) data.playersDirectory = [];
+
+      data.seasons.forEach((s, idx) => {
+        if (!s.id) s.id = `season_${idx + 1}`;
+        if (!s.name) s.name = `Season ${idx + 1}`;
+        if (!s.status) s.status = idx === data.seasons.length - 1 ? 'active' : 'archived';
+        s.settings = Object.assign({ meetingsPerOpponent: 2, playoffTeams: 4, seriesLength: 3 }, s.settings || {});
+        if (!Array.isArray(s.teams)) s.teams = [];
+        s.teams.forEach(t => {
+          if (!Array.isArray(t.roster)) t.roster = [];
+          if (!t.primaryColor) t.primaryColor = '#00d4ff';
+          if (!t.secondaryColor) t.secondaryColor = '#0c4a6e';
+        });
+        if (!Array.isArray(s.games)) s.games = [];
+        s.games.forEach(g => {
+          if (!g.otType) g.otType = 'REG';
+          if (!g.skaterStats || typeof g.skaterStats !== 'object') g.skaterStats = {};
+          if (!g.goalieStats || typeof g.goalieStats !== 'object') g.goalieStats = {};
+          if (!Array.isArray(g.goalsLog)) g.goalsLog = [];
+        });
+        s.playoffs = Object.assign(
+          { started: false, completed: false, championTeamId: null, runnerUpTeamId: null, rounds: [] },
+          s.playoffs || {}
+        );
+        if (!Array.isArray(s.playoffs.rounds)) s.playoffs.rounds = [];
+      });
+
+      if (!data.activeSeasonId || !data.seasons.some(s => s.id === data.activeSeasonId)) {
+        const active = data.seasons.find(s => s.status === 'active') || data.seasons[data.seasons.length - 1];
+        data.activeSeasonId = active.id;
+      }
+      return data;
+    }
+
     function loadLeagueData() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.seasons) && parsed.seasons.length > 0) {
-            leagueData = parsed;
-            uiState.syncSource = 'Local Storage';
-            return;
+        let raw = localStorage.getItem(STORAGE_KEY);
+        let migratedFromLegacy = false;
+
+        if (!raw) {
+          for (const oldKey of LEGACY_STORAGE_KEYS) {
+            const legacyRaw = localStorage.getItem(oldKey);
+            if (legacyRaw) {
+              raw = legacyRaw;
+              migratedFromLegacy = true;
+              break;
+            }
           }
         }
-      } catch (e) { console.warn('Storage parse fallback:', e); }
-      leagueData = createSampleLeagueData();
-      uiState.syncSource = 'Sample League';
-      saveLeagueData(false);
+
+        if (raw) {
+          const parsed = normalizeAndMigrateLeagueData(JSON.parse(raw));
+          if (parsed) {
+            leagueData = parsed;
+            uiState.syncSource = 'Local Browser Storage';
+            if (migratedFromLegacy) saveLeagueData(false);
+            return true;
+          }
+        }
+      } catch (e) {
+        console.warn('Storage parse fallback:', e);
+      }
+      return false;
     }
 
     async function initializeDataWithGitHubSync() {
-      loadLeagueData();
+      const hadLocalSave = loadLeagueData();
       try {
         const res = await fetch('./league-data.json?t=' + Date.now(), { cache: 'no-store' });
         if (res.ok) {
-          const remote = await res.json();
-          if (remote && Array.isArray(remote.seasons) && remote.seasons.length > 0) {
-            const localTs = Number(leagueData?.updatedAt) || 0;
+          const remote = normalizeAndMigrateLeagueData(await res.json());
+          if (remote) {
+            const localTs = hadLocalSave ? (Number(leagueData?.updatedAt) || 0) : -1;
             const remoteTs = Number(remote.updatedAt) || 1;
-            if (remoteTs >= localTs) {
+            // Load repo JSON if visitor has no local save yet OR if a newer league-data.json was published
+            if (!hadLocalSave || remoteTs > localTs) {
               leagueData = remote;
               uiState.syncSource = 'GitHub league-data.json';
               saveLeagueData(false);
+              return;
             }
           }
         }
       } catch (_) {
         // Expected when running locally or before league-data.json is committed to GitHub
+      }
+
+      if (!hadLocalSave || !leagueData) {
+        leagueData = normalizeAndMigrateLeagueData(createSampleLeagueData());
+        uiState.syncSource = 'Sample League';
+        saveLeagueData(false);
       }
     }
 
@@ -371,8 +433,8 @@
       try {
         const res = await fetch('./league-data.json?t=' + Date.now(), { cache: 'no-store' });
         if (!res.ok) throw new Error('Not found');
-        const remote = await res.json();
-        if (!remote || !Array.isArray(remote.seasons) || !remote.seasons.length) throw new Error('Invalid');
+        const remote = normalizeAndMigrateLeagueData(await res.json());
+        if (!remote) throw new Error('Invalid');
         leagueData = remote;
         uiState.syncSource = 'GitHub league-data.json';
         uiState.viewingSeasonId = leagueData.activeSeasonId;
@@ -387,7 +449,8 @@
 
     function saveLeagueData(bumpTimestamp = true) {
       try {
-        if (bumpTimestamp && leagueData) leagueData.updatedAt = Date.now();
+        if (!leagueData) return;
+        if (bumpTimestamp) leagueData.updatedAt = Date.now();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(leagueData));
       } catch (e) { console.error(e); }
     }
@@ -1297,7 +1360,7 @@
 
       const ticker = document.getElementById('broadcastTicker');
       if (!viewing || !viewing.games.length) {
-        ticker.innerHTML = `<span class="text-slate-400 px-2">No games scheduled yet. Unlock Admin HQ (PIN 031315) to build teams &amp; generate your season!</span>`;
+        ticker.innerHTML = `<span class="text-slate-400 px-2">No games scheduled yet. Official matchups &amp; live scores will appear on the HGNHL Wire once published.</span>`;
         return;
       }
       const recent = viewing.games.filter(g => g.status === 'final').slice(-6).reverse();
@@ -1364,11 +1427,8 @@
           <div class="w-16 h-16 rounded-2xl bg-ice-500/15 border border-ice-500/40 text-ice-400 text-3xl flex items-center justify-center mx-auto">
             <i class="fa-solid fa-hockey-puck"></i>
           </div>
-          <h2 class="font-display text-3xl uppercase text-white">Blank HGNHL League Ready</h2>
-          <p class="text-slate-300 text-sm">Unlock <strong>Admin HQ</strong> (PIN <code class="px-1.5 py-0.5 rounded bg-rink-950 text-ice-400">031315</code>) to create your custom teams, add 5 Skaters + 1 Goalie per club, and automatically generate your schedule &amp; playoff tournament!</p>
-          <button onclick="handleAdminClick()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-ice-600 to-ice-500 text-rink-950 font-broadcast font-bold uppercase tracking-wider text-sm shadow-lg">
-            <i class="fa-solid fa-sliders mr-2"></i>Open Admin HQ
-          </button>
+          <h2 class="font-display text-3xl uppercase text-white">HGNHL Season Setup In Progress</h2>
+          <p class="text-slate-300 text-sm">Official teams, rosters, regular-season matchups, and postseason tournament brackets will appear here once published by the league office.</p>
         </div>`;
     }
 
@@ -1875,9 +1935,10 @@
     }
 
     /* ============================================================================
-       11B. LIVE SINGLE-GAME SCOREKEEPER & FULLSCREEN ARENA JUMBOTRON TV MODE
+       11. LIVE SCOREKEEPER CLOCK & ARENA WEB AUDIO HELPERS
        ============================================================================ */
     let _audioCtx = null;
+
     function getAudioCtx() {
       if (!_audioCtx) {
         const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -1898,13 +1959,13 @@
           osc.type = 'sawtooth';
           osc.frequency.setValueAtTime(freq, now);
           gain.gain.setValueAtTime(0.001, now);
-          gain.gain.exponentialRampToValueAtTime(0.16, now + 0.06);
-          gain.gain.setValueAtTime(0.16, now + 1.15);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.45);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + 0.06);
+          gain.gain.setValueAtTime(0.14, now + 1.45);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.85);
           osc.connect(gain);
           gain.connect(ctx.destination);
           osc.start(now);
-          osc.stop(now + 1.5);
+          osc.stop(now + 1.9);
         });
       } catch (_) {}
     }
@@ -1917,42 +1978,39 @@
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'square';
-        osc.frequency.setValueAtTime(195, now);
+        osc.frequency.setValueAtTime(165, now);
         gain.gain.setValueAtTime(0.18, now);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start(now);
-        osc.stop(now + 1.0);
+        osc.stop(now + 1.15);
       } catch (_) {}
     }
 
-    function fmtClock(sec) {
-      const s = Math.max(0, Math.floor(Number(sec) || 0));
-      const m = Math.floor(s / 60);
-      const r = s % 60;
-      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    function fmtClock(totalSeconds) {
+      const s = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
     }
 
     function stopLiveClock() {
-      if (liveGame.timerId) clearInterval(liveGame.timerId);
-      liveGame.timerId = null;
+      if (liveGame.timerId) {
+        clearInterval(liveGame.timerId);
+        liveGame.timerId = null;
+      }
       liveGame.running = false;
     }
 
     function initLiveGameDefault() {
-      stopLiveClock();
-      const season = getActiveSeason();
-      if (!season || season.teams.length < 2) {
+      const active = getActiveSeason();
+      if (!active || active.teams.length < 2) {
         liveGame.initialized = false;
         return;
       }
-      const nextSched = season.games.find(g => g.status === 'scheduled');
-      if (nextSched) {
-        setupLiveMatchup(season.id, nextSched.id);
-      } else {
-        setupLiveMatchup(season.id, 'EXHIBITION', season.teams[0].id, season.teams[1].id);
-      }
+      const nextSched = active.games.find(g => g.status === 'scheduled');
+      setupLiveMatchup(active.id, nextSched ? nextSched.id : 'EXHIBITION');
     }
 
     function setupLiveMatchup(seasonId, gameId = 'EXHIBITION', customAwayId = null, customHomeId = null) {
@@ -3174,9 +3232,17 @@
     }
 
     /* ============================================================================
-       18. PIN-PROTECTED ADMIN HQ (PIN: 031315) & GITHUB REPO SYNC
+       18. COMMISSIONER ADMIN HQ & GITHUB REPO SYNC
        ============================================================================ */
     let _afterPinCallback = null;
+
+    function verifyAdminAccess(inputVal) {
+      try {
+        return btoa(String(inputVal || '').trim()) === ADMIN_ACCESS_TOKEN;
+      } catch (_) {
+        return false;
+      }
+    }
 
     function handleAdminClick() {
       if (uiState.adminUnlocked) {
@@ -3189,16 +3255,16 @@
     function openAdminPinModal(onSuccess = null) {
       _afterPinCallback = onSuccess;
       openModal(`
-        <form onsubmit="submitAdminPin(event)" class="p-6 text-center space-y-4">
+        <form onsubmit="submitAdminPin(event)" class="p-6 text-center space-y-4" autocomplete="off">
           <div class="w-14 h-14 rounded-2xl bg-ice-500/15 border border-ice-500/40 text-ice-400 text-2xl flex items-center justify-center mx-auto">
             <i class="fa-solid fa-shield-halved"></i>
           </div>
           <div>
             <div class="text-xs font-broadcast uppercase tracking-widest text-ice-500">Commissioner Security</div>
             <h3 class="font-display text-3xl uppercase text-white mt-0.5">Unlock HGNHL Admin HQ</h3>
-            <p class="text-xs text-slate-400 mt-1">Enter your 6-digit league PIN to manage rosters, box scores, schedules &amp; GitHub exports.</p>
+            <p class="text-xs text-slate-400 mt-1">Authorized league officials only. Enter access code to continue.</p>
           </div>
-          <input id="adminPinInput" type="password" inputmode="numeric" maxlength="10" autofocus placeholder="••••••" class="w-48 text-center tracking-[0.35em] font-broadcast font-bold text-xl bg-rink-950 border border-slate-700 focus:border-ice-500 rounded-xl px-4 py-2.5 text-white focus:outline-none mx-auto block" />
+          <input id="adminPinInput" type="password" inputmode="numeric" autocomplete="off" autofocus placeholder="Access Code" class="w-52 text-center tracking-widest font-broadcast font-bold text-lg bg-rink-950 border border-slate-700 focus:border-ice-500 rounded-xl px-4 py-2.5 text-white focus:outline-none mx-auto block" />
           <div class="flex justify-center gap-2 pt-1">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-rink-800 text-slate-300 font-broadcast font-bold text-xs uppercase">Cancel</button>
             <button type="submit" class="px-6 py-2 rounded-xl bg-gradient-to-r from-ice-600 to-ice-500 text-rink-950 font-broadcast font-bold text-xs uppercase tracking-wider">Unlock HQ</button>
@@ -3210,7 +3276,7 @@
     function submitAdminPin(e) {
       e.preventDefault();
       const val = (document.getElementById('adminPinInput')?.value || '').trim();
-      if (val === ADMIN_PIN) {
+      if (verifyAdminAccess(val)) {
         uiState.adminUnlocked = true;
         sessionStorage.setItem('hgnhl_admin_unlocked', '1');
         closeModal();
@@ -3218,7 +3284,7 @@
         if (_afterPinCallback) { const fn = _afterPinCallback; _afterPinCallback = null; fn(); }
         else renderAll();
       } else {
-        showToast('Incorrect PIN code.', 'error');
+        showToast('Invalid access code.', 'error');
       }
     }
 
@@ -3731,6 +3797,7 @@
 
     /* ---------------- ADMIN SUB-TAB 4: ZERO-BACKEND GITHUB SYNC & RESET ---------------- */
     function renderAdminSyncTab() {
+      const lastSavedStr = leagueData?.updatedAt ? new Date(leagueData.updatedAt).toLocaleString() : 'Not saved yet';
       return `
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <!-- Zero-Backend GitHub Repo Sync Card -->
@@ -3744,11 +3811,17 @@
                 <h3 class="font-display text-3xl uppercase text-white leading-none">GitHub Pages <code class="text-ice-400">league-data.json</code> Sync</h3>
               </div>
             </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-200">
+              <span><i class="fa-solid fa-database mr-1.5"></i>Active Data Source: <strong>${esc(uiState.syncSource)}</strong></span>
+              <span class="text-slate-400">Updated: ${esc(lastSavedStr)}</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              <strong>Code Updates Safe:</strong> Your league data lives separately in permanent browser storage (<code>HGNHL_LEAGUE_DATA_V1</code>) and your repository's <code>league-data.json</code> file—uploading a new <code>index.html</code> will <strong>never</strong> erase or overwrite your teams, stats, or archives.
+            </p>
             <ol class="text-xs text-slate-300 space-y-1.5 list-decimal list-inside bg-rink-950/80 p-3.5 rounded-xl border border-slate-800">
               <li>Enter scores, rosters, or live games here in Admin HQ.</li>
               <li>Click <strong>Export <code>league-data.json</code></strong> below.</li>
-              <li>Commit <code>league-data.json</code> into the same GitHub folder as <code>index.html</code>.</li>
-              <li>Every player visiting your GitHub Pages link automatically loads the newest scores!</li>
+              <li>Commit <code>league-data.json</code> into the same GitHub folder as <code>index.html</code> so every device sees your latest updates.</li>
             </ol>
             <div class="flex flex-wrap gap-2.5">
               <button onclick="exportLeagueJsonFile()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-ice-600 to-ice-500 text-rink-950 font-broadcast font-bold text-xs uppercase tracking-wider shadow-lg">
@@ -3804,8 +3877,8 @@
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          const parsed = JSON.parse(reader.result);
-          if (!parsed || !Array.isArray(parsed.seasons) || !parsed.seasons.length) throw new Error('Invalid HGNHL JSON');
+          const parsed = normalizeAndMigrateLeagueData(JSON.parse(reader.result));
+          if (!parsed) throw new Error('Invalid HGNHL JSON');
           leagueData = parsed;
           leagueData.updatedAt = Date.now();
           uiState.viewingSeasonId = leagueData.activeSeasonId;
@@ -3822,14 +3895,23 @@
     }
 
     function downloadStandaloneHtml() {
-      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const clone = document.documentElement.cloneNode(true);
+      ['appViewport', 'broadcastTicker', 'modalContent', 'toastContainer', 'jumbotronOverlay'].forEach(id => {
+        const el = clone.querySelector('#' + id);
+        if (el) el.innerHTML = '';
+      });
+      ['modalOverlay', 'jumbotronOverlay', 'adminNavTab', 'lockAdminBtn', 'archiveViewNotice'].forEach(id => {
+        const el = clone.querySelector('#' + id);
+        if (el) el.classList.add('hidden');
+      });
+      const htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
       const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'index.html';
       a.click();
       URL.revokeObjectURL(a.href);
-      showToast('Downloaded standalone index.html for GitHub!', 'success');
+      showToast('Downloaded clean standalone index.html for GitHub!', 'success');
     }
 
     function confirmResetToBlankLeague() {
