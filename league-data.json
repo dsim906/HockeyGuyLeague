@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": 1797553233444,
+  "updatedAt": 1798137709373,
   "activeSeasonId": "season_1",
   "playersDirectory": [],
   "seasons": [
@@ -23,5 +23,6 @@
         "rounds": []
       }
     }
-  ]
+  ],
+  "bulletin": ""
 }
