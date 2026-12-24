@@ -283,6 +283,7 @@
       syncBusy: false,
       cloudConnected: false,
       lastCloudCheckAt: 0,
+      syncDiag: null,
       recView: 'both',
       // Scoreboard filters
       sbPhase: 'all',
@@ -518,23 +519,207 @@
 
     function saveSyncConfigForm(e) {
       e.preventDefault();
+      let owner = (document.getElementById('ghOwner')?.value || '').trim();
+      let repo = (document.getElementById('ghRepo')?.value || '').trim();
+      // Auto-clean if a full GitHub URL was pasted into Repository Name
+      const urlMatch = repo.match(/github\.com\/([^/\s]+)\/([^/\s#?]+)/i);
+      if (urlMatch) {
+        if (!owner) owner = urlMatch[1];
+        repo = urlMatch[2].replace(/\.git$/i, '');
+      } else if (repo.includes('/')) {
+        const parts = repo.split('/').filter(Boolean);
+        if (parts.length >= 2) {
+          owner = owner || parts[0];
+          repo = parts[parts.length - 1].replace(/\.git$/i, '');
+        }
+      }
       const cfg = {
-        owner: (document.getElementById('ghOwner')?.value || '').trim(),
-        repo: (document.getElementById('ghRepo')?.value || '').trim(),
+        owner,
+        repo,
         branch: (document.getElementById('ghBranch')?.value || 'main').trim() || 'main',
         path: (document.getElementById('ghPath')?.value || 'league-data.json').trim() || 'league-data.json',
         token: (document.getElementById('ghToken')?.value || '').trim(),
         autoPublish: Boolean(document.getElementById('ghAutoPublish')?.checked)
       };
       localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(cfg));
+      uiState.syncDiag = null;
       renderAll();
       showToast(cfg.autoPublish ? '1-Click Cloud Sync saved with Auto-Publish ON!' : '1-Click Cloud Sync settings saved in this browser!', 'success');
     }
 
     function clearSyncConfig() {
       localStorage.removeItem(SYNC_CONFIG_KEY);
+      uiState.syncDiag = null;
       renderAll();
       showToast('Disconnected GitHub token from this browser.', 'info');
+    }
+
+    async function testGitHubConnection() {
+      const saved = getSyncConfig();
+      const owner = (document.getElementById('ghOwner')?.value ?? saved.owner ?? '').trim();
+      const repo = (document.getElementById('ghRepo')?.value ?? saved.repo ?? '').trim();
+      const branch = (document.getElementById('ghBranch')?.value ?? saved.branch ?? 'main').trim() || 'main';
+      const path = (document.getElementById('ghPath')?.value ?? saved.path ?? 'league-data.json').trim().replace(/^\/+/, '') || 'league-data.json';
+      const token = (document.getElementById('ghToken')?.value ?? saved.token ?? '').trim();
+
+      const checks = [];
+      if (!owner || !repo || !token) {
+        uiState.syncDiag = {
+          ok: false,
+          title: 'Missing Connection Fields',
+          checks: [{ ok: false, label: 'Required Fields', detail: 'Fill in GitHub Username, Repository Name, and Personal Access Token before testing.' }]
+        };
+        renderAll();
+        return;
+      }
+
+      if (repo.includes('/') || /^https?:/i.test(repo)) {
+        uiState.syncDiag = {
+          ok: false,
+          title: 'Invalid Repository Name Format',
+          checks: [{ ok: false, label: 'Repository Name', detail: `Enter only the repo slug (e.g. "hgnhl" or "${owner}.github.io"), not a full URL or "${owner}/...".` }]
+        };
+        renderAll();
+        return;
+      }
+
+      uiState.syncBusy = true;
+      uiState.syncDiag = null;
+      renderAll();
+
+      const headers = {
+        'Accept': 'application/vnd.github+json',
+        'Authorization': `Bearer ${token}`,
+        'X-GitHub-Api-Version': '2022-11-28'
+      };
+      const repoUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+
+      try {
+        // 1. Verify repository & token access
+        const repoRes = await fetch(`${repoUrl}?t=${Date.now()}`, { headers, cache: 'no-store' });
+        if (repoRes.status === 401) {
+          checks.push({ ok: false, label: 'Token Authentication', detail: 'GitHub rejected this token (401 Bad credentials). Generate a fresh token and paste it again.' });
+          uiState.syncDiag = { ok: false, title: 'Token Rejected by GitHub', checks };
+          return;
+        }
+        if (repoRes.status === 404) {
+          // Check if the repo exists publicly without the token to distinguish typo vs. token scope
+          const pubRes = await fetch(`${repoUrl}?t=${Date.now()}`, { cache: 'no-store' }).catch(() => null);
+          if (pubRes && pubRes.ok) {
+            checks.push({ ok: true, label: 'Repository Exists', detail: `Found public repo ${owner}/${repo}.` });
+            checks.push({ ok: false, label: 'Token Scope', detail: `Your token does not have access to "${owner}/${repo}". Edit or recreate your Fine-Grained token and select "${repo}" under Repository access with Contents: Read and write.` });
+          } else {
+            checks.push({ ok: false, label: 'Repository Lookup (404)', detail: `Could not find "${owner}/${repo}". Check your GitHub URL (github.com/${owner}/YOUR-REPO-NAME) for the exact repo name.` });
+          }
+          uiState.syncDiag = { ok: false, title: 'Repository or Token Scope Mismatch', checks };
+          return;
+        }
+        if (!repoRes.ok) {
+          const errBody = await repoRes.json().catch(() => ({}));
+          checks.push({ ok: false, label: `GitHub API Error (${repoRes.status})`, detail: errBody.message || 'Unexpected error contacting GitHub.' });
+          uiState.syncDiag = { ok: false, title: 'Connection Failed', checks };
+          return;
+        }
+
+        const repoData = await repoRes.json();
+        checks.push({ ok: true, label: 'Repository Found', detail: `Connected to ${repoData.full_name} (default branch: ${repoData.default_branch}).` });
+
+        // 2. Check write permissions
+        const canPush = repoData.permissions?.push === true;
+        if (canPush) {
+          checks.push({ ok: true, label: 'Write Permission', detail: 'Token has write access to commit league-data.json.' });
+        } else {
+          checks.push({ ok: false, label: 'Write Permission Missing', detail: 'Token only has read access. Set Repository permissions → Contents to "Read and write" on GitHub.' });
+        }
+
+        // 3. Check branch exists
+        const brRes = await fetch(`${repoUrl}/branches/${encodeURIComponent(branch)}?t=${Date.now()}`, { headers, cache: 'no-store' });
+        if (brRes.ok) {
+          checks.push({ ok: true, label: 'Branch Verified', detail: `Branch "${branch}" exists.` });
+        } else {
+          checks.push({ ok: false, label: 'Branch Not Found', detail: `Branch "${branch}" does not exist. Change Branch to "${repoData.default_branch}" and click Save Cloud Connection.` });
+        }
+
+        // 4. Check data file status
+        if (brRes.ok) {
+          const fileRes = await fetch(`${repoUrl}/contents/${path}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`, { headers, cache: 'no-store' });
+          if (fileRes.ok) {
+            checks.push({ ok: true, label: 'Data File Ready', detail: `Found existing "${path}" on "${branch}". Ready to publish or pull!` });
+          } else if (fileRes.status === 404) {
+            checks.push({ ok: true, label: 'Data File Ready (New)', detail: `"${path}" does not exist yet — clicking Publish Live Now will create it automatically.` });
+          } else {
+            const errBody = await fileRes.json().catch(() => ({}));
+            checks.push({ ok: false, label: 'Data File Check', detail: errBody.message || `Status ${fileRes.status}` });
+          }
+        }
+
+        const allOk = checks.every(c => c.ok);
+        uiState.syncDiag = {
+          ok: allOk,
+          title: allOk ? 'All Checks Passed — Ready to Publish!' : 'Issue Found — See Details Below',
+          checks
+        };
+        showToast(allOk ? 'GitHub Cloud Sync connection verified!' : 'Connection test found an issue — check the details below.', allOk ? 'success' : 'warning');
+      } catch (err) {
+        uiState.syncDiag = {
+          ok: false,
+          title: 'Network Error',
+          checks: [{ ok: false, label: 'Request Failed', detail: err.message || 'Could not reach api.github.com.' }]
+        };
+      } finally {
+        uiState.syncBusy = false;
+        renderAll();
+      }
+    }
+
+    async function checkCloudForUpdates(silent = true) {
+      if (uiState.syncBusy) return false;
+      const now = Date.now();
+      if (silent && now - uiState.lastCloudCheckAt < 10000) return false;
+      uiState.lastCloudCheckAt = now;
+
+      try {
+        const res = await fetch('./league-data.json?t=' + now, { cache: 'no-store' });
+        if (!res.ok) {
+          if (!silent) showToast('Live cloud file not published yet — showing local data.', 'info');
+          renderHeaderAndTicker();
+          return false;
+        }
+        const remote = normalizeAndMigrateLeagueData(await res.json());
+        if (!remote) return false;
+
+        uiState.cloudConnected = true;
+        const localTs = Number(leagueData?.updatedAt) || 0;
+        const remoteTs = Number(remote.updatedAt) || 0;
+
+        if (remoteTs > localTs) {
+          const activeTag = document.activeElement?.tagName;
+          const isTypingInForm = uiState.activeTab === 'admin' && ['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag);
+          if (isTypingInForm) {
+            renderHeaderAndTicker();
+            return false;
+          }
+          const prevSeasonId = uiState.viewingSeasonId;
+          leagueData = remote;
+          uiState.syncSource = 'GitHub league-data.json';
+          if (!leagueData.seasons.some(s => s.id === prevSeasonId)) {
+            uiState.viewingSeasonId = leagueData.activeSeasonId;
+          }
+          saveLeagueData(false);
+          setLastPublishedAt(remoteTs);
+          renderAll();
+          showToast('Live league data synced from cloud!', 'success');
+          return true;
+        }
+
+        renderHeaderAndTicker();
+        if (!silent) showToast('Already up to date with live cloud data!', 'success');
+        return false;
+      } catch (_) {
+        if (!silent) showToast('Could not reach live cloud file right now.', 'warning');
+        renderHeaderAndTicker();
+        return false;
+      }
     }
 
     // Non-destructive schema migration so future index.html code updates retain all league data
@@ -624,6 +809,7 @@
               leagueData = remote;
               uiState.syncSource = 'GitHub league-data.json';
               saveLeagueData(false);
+              setLastPublishedAt(remoteTs);
               return;
             }
           }
@@ -636,56 +822,6 @@
         leagueData = normalizeAndMigrateLeagueData(createSampleLeagueData());
         uiState.syncSource = 'Sample League';
         saveLeagueData(false);
-      }
-    }
-
-    async function checkCloudForUpdates(silent = true) {
-      if (uiState.syncBusy) return false;
-      const now = Date.now();
-      if (silent && now - uiState.lastCloudCheckAt < 10000) return false;
-      uiState.lastCloudCheckAt = now;
-
-      try {
-        const res = await fetch('./league-data.json?t=' + now, { cache: 'no-store' });
-        if (!res.ok) {
-          if (!silent) showToast('Live cloud file not published yet — showing local data.', 'info');
-          renderHeaderAndTicker();
-          return false;
-        }
-        const remote = normalizeAndMigrateLeagueData(await res.json());
-        if (!remote) return false;
-
-        uiState.cloudConnected = true;
-        const localTs = Number(leagueData?.updatedAt) || 0;
-        const remoteTs = Number(remote.updatedAt) || 0;
-
-        if (remoteTs > localTs) {
-          const activeTag = document.activeElement?.tagName;
-          const isTypingInForm = uiState.activeTab === 'admin' && ['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag);
-          if (isTypingInForm) {
-            renderHeaderAndTicker();
-            return false;
-          }
-          const prevSeasonId = uiState.viewingSeasonId;
-          leagueData = remote;
-          uiState.syncSource = 'GitHub league-data.json';
-          if (!leagueData.seasons.some(s => s.id === prevSeasonId)) {
-            uiState.viewingSeasonId = leagueData.activeSeasonId;
-          }
-          saveLeagueData(false);
-          setLastPublishedAt(remoteTs);
-          renderAll();
-          showToast('Live league data synced from cloud!', 'success');
-          return true;
-        }
-
-        renderHeaderAndTicker();
-        if (!silent) showToast('Already up to date with live cloud data!', 'success');
-        return false;
-      } catch (_) {
-        if (!silent) showToast('Could not reach live cloud file right now.', 'warning');
-        renderHeaderAndTicker();
-        return false;
       }
     }
 
@@ -4339,9 +4475,28 @@
                 <input id="ghAutoPublish" type="checkbox" ${cfg.autoPublish ? 'checked' : ''} />
                 <span><strong>Auto-Publish to Cloud (On by Default)</strong> — pushes every score, team, bulletin, or roster edit straight to GitHub automatically</span>
               </label>
-              <button type="submit" class="px-4 py-2 rounded-xl bg-ice-500/20 hover:bg-ice-500/30 border border-ice-400/50 text-ice-300 font-broadcast font-bold uppercase tracking-wider">
-                <i class="fa-solid fa-floppy-disk mr-1.5"></i>Save Cloud Connection
-              </button>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="submit" class="px-4 py-2 rounded-xl bg-ice-500/20 hover:bg-ice-500/30 border border-ice-400/50 text-ice-300 font-broadcast font-bold uppercase tracking-wider">
+                  <i class="fa-solid fa-floppy-disk mr-1.5"></i>Save Cloud Connection
+                </button>
+                <button type="button" onclick="testGitHubConnection()" ${uiState.syncBusy ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-rink-800 hover:bg-rink-700 border border-gold-400/50 text-gold-300 font-broadcast font-bold uppercase tracking-wider">
+                  <i class="fa-solid ${uiState.syncBusy ? 'fa-spinner fa-spin' : 'fa-stethoscope'} mr-1.5"></i>Test Connection
+                </button>
+              </div>
+              ${uiState.syncDiag ? `
+                <div class="p-3 rounded-xl border ${uiState.syncDiag.ok ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-rose-500/10 border-rose-500/40'} space-y-2">
+                  <div class="font-broadcast font-bold uppercase tracking-wider text-xs ${uiState.syncDiag.ok ? 'text-emerald-300' : 'text-rose-300'} flex items-center gap-1.5">
+                    <i class="fa-solid ${uiState.syncDiag.ok ? 'fa-circle-check' : 'fa-triangle-exclamation'}"></i>
+                    <span>${esc(uiState.syncDiag.title)}</span>
+                  </div>
+                  <div class="space-y-1.5">
+                    ${uiState.syncDiag.checks.map(c => `
+                      <div class="flex items-start gap-2 text-[11px] leading-snug">
+                        <i class="fa-solid ${c.ok ? 'fa-check text-emerald-400' : 'fa-xmark text-rose-400'} mt-0.5 shrink-0"></i>
+                        <div class="text-slate-200"><strong class="text-white">${esc(c.label)}:</strong> ${esc(c.detail)}</div>
+                      </div>`).join('')}
+                  </div>
+                </div>` : ''}
               <p class="text-[11px] text-slate-400 leading-relaxed">
                 <strong>Always-Connected Sync:</strong> Every visitor browser checks live cloud data on page load, on tab focus, and every 45 seconds in the background. On GitHub, generate a Fine-Grained token with <strong>Contents: Read and write</strong> for your HGNHL repo; your token stays strictly inside this browser and is never exported publicly.
               </p>
