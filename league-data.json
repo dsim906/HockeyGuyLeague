@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798209987902,
+  "updatedAt": 1798210045185,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -96,6 +96,11 @@
     {
       "id": "pl_my33spqp_b5f7c",
       "name": "Owen Tippett",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my33txm2_u374i",
+      "name": "Sean Couturier",
       "defaultRole": "Skater"
     }
   ],
@@ -237,6 +242,11 @@
             {
               "playerId": "pl_my33spqp_b5f7c",
               "name": "Owen Tippett",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my33txm2_u374i",
+              "name": "Sean Couturier",
               "role": "Skater"
             }
           ]
