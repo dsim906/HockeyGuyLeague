@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798210114232,
+  "updatedAt": 1798210152400,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -290,6 +290,14 @@
               "role": "Goalie"
             }
           ]
+        },
+        {
+          "id": "tm_my33w8ju_aqquj",
+          "name": "The Hockey Penguins",
+          "abbr": "THP",
+          "primaryColor": "#c4c700",
+          "secondaryColor": "#26292b",
+          "roster": []
         }
       ],
       "games": [],
