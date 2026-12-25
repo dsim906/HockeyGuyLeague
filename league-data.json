@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": 1798206049390,
+  "updatedAt": 1798206056358,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -57,6 +57,11 @@
       "id": "pl_my31gar6_mrmna",
       "name": "f",
       "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my31gg7i_fkpzy",
+      "name": "g",
+      "defaultRole": "Goalie"
     }
   ],
   "seasons": [
@@ -140,6 +145,11 @@
               "playerId": "pl_my31gar6_mrmna",
               "name": "f",
               "role": "Skater"
+            },
+            {
+              "playerId": "pl_my31gg7i_fkpzy",
+              "name": "g",
+              "role": "Goalie"
             }
           ]
         }
