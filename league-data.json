@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": 1798205988340,
+  "updatedAt": 1798206022904,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -83,6 +83,14 @@
               "role": "Goalie"
             }
           ]
+        },
+        {
+          "id": "tm_my31fq7i_idmlo",
+          "name": "Mousies",
+          "abbr": "MOU",
+          "primaryColor": "#616d70",
+          "secondaryColor": "#fafafa",
+          "roster": []
         }
       ],
       "games": [],
