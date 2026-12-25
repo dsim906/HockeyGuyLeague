@@ -1,11 +1,16 @@
 {
   "version": 2,
-  "updatedAt": 1798208967174,
+  "updatedAt": 1798208992604,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
       "id": "pl_my336ty5_63y3o",
       "name": "Timo Meyer",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my337dtd_cmevt",
+      "name": "Jack Hughes",
       "defaultRole": "Skater"
     }
   ],
@@ -30,6 +35,11 @@
             {
               "playerId": "pl_my336ty5_63y3o",
               "name": "Timo Meyer",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my337dtd_cmevt",
+              "name": "Jack Hughes",
               "role": "Skater"
             }
           ]
