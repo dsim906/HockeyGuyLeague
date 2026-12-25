@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798209540393,
+  "updatedAt": 1798209553228,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -36,6 +36,11 @@
     {
       "id": "pl_my33j4e9_rfgc0",
       "name": "Simon Holmstrom",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my33jdol_11w9o",
+      "name": "Matthew Barzal",
       "defaultRole": "Skater"
     }
   ],
@@ -99,6 +104,11 @@
             {
               "playerId": "pl_my33j4e9_rfgc0",
               "name": "Simon Holmstrom",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my33jdol_11w9o",
+              "name": "Matthew Barzal",
               "role": "Skater"
             }
           ]
