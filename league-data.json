@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798209571603,
+  "updatedAt": 1798209590882,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -46,6 +46,11 @@
     {
       "id": "pl_my33jsjm_bn08g",
       "name": "Ordrej Palat",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my33k7fd_lho6j",
+      "name": "Logan Stanley",
       "defaultRole": "Skater"
     }
   ],
@@ -119,6 +124,11 @@
             {
               "playerId": "pl_my33jsjm_bn08g",
               "name": "Ordrej Palat",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my33k7fd_lho6j",
+              "name": "Logan Stanley",
               "role": "Skater"
             }
           ]
