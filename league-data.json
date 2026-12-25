@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": 1798206022904,
+  "updatedAt": 1798206028347,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -32,6 +32,11 @@
       "id": "pl_my31ezq6_jxt6m",
       "name": "a",
       "defaultRole": "Goalie"
+    },
+    {
+      "id": "pl_my31fuli_zhyed",
+      "name": "b",
+      "defaultRole": "Skater"
     }
   ],
   "seasons": [
@@ -90,7 +95,13 @@
           "abbr": "MOU",
           "primaryColor": "#616d70",
           "secondaryColor": "#fafafa",
-          "roster": []
+          "roster": [
+            {
+              "playerId": "pl_my31fuli_zhyed",
+              "name": "b",
+              "role": "Skater"
+            }
+          ]
         }
       ],
       "games": [],
