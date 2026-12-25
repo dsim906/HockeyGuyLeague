@@ -1,8 +1,14 @@
 {
   "version": 2,
-  "updatedAt": 1798208605878,
+  "updatedAt": 1798208967174,
   "activeSeasonId": "season_1",
-  "playersDirectory": [],
+  "playersDirectory": [
+    {
+      "id": "pl_my336ty5_63y3o",
+      "name": "Timo Meyer",
+      "defaultRole": "Skater"
+    }
+  ],
   "seasons": [
     {
       "id": "season_1",
@@ -20,7 +26,13 @@
           "abbr": "JER",
           "primaryColor": "#ff0000",
           "secondaryColor": "#000000",
-          "roster": []
+          "roster": [
+            {
+              "playerId": "pl_my336ty5_63y3o",
+              "name": "Timo Meyer",
+              "role": "Skater"
+            }
+          ]
         }
       ],
       "games": [],
