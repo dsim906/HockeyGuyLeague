@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798233400521,
+  "updatedAt": 1798233411864,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -131,6 +131,11 @@
     {
       "id": "pl_my3hqj31_c9jca",
       "name": "Sid the Kid",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my3hqru1_5qh7q",
+      "name": "Bryan Rust",
       "defaultRole": "Skater"
     }
   ],
@@ -316,6 +321,11 @@
             {
               "playerId": "pl_my3hqj31_c9jca",
               "name": "Sid the Kid",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my3hqru1_5qh7q",
+              "name": "Bryan Rust",
               "role": "Skater"
             }
           ]
