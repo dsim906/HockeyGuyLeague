@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798209511029,
+  "updatedAt": 1798209540393,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -32,6 +32,11 @@
       "id": "pl_my33dt75_srb1h",
       "name": "Nico Daws",
       "defaultRole": "Goalie"
+    },
+    {
+      "id": "pl_my33j4e9_rfgc0",
+      "name": "Simon Holmstrom",
+      "defaultRole": "Skater"
     }
   ],
   "seasons": [
@@ -90,7 +95,13 @@
           "abbr": "COT",
           "primaryColor": "#ff7b00",
           "secondaryColor": "#0c4a6e",
-          "roster": []
+          "roster": [
+            {
+              "playerId": "pl_my33j4e9_rfgc0",
+              "name": "Simon Holmstrom",
+              "role": "Skater"
+            }
+          ]
         }
       ],
       "games": [],
