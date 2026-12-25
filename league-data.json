@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798233671392,
+  "updatedAt": 1798233682562,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -161,6 +161,11 @@
     {
       "id": "pl_my3hwc3t_c4zet",
       "name": "Pavel Zacha",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my3hwkpp_1kxf0",
+      "name": "Pasta",
       "defaultRole": "Skater"
     }
   ],
@@ -385,6 +390,11 @@
             {
               "playerId": "pl_my3hwc3t_c4zet",
               "name": "Pavel Zacha",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my3hwkpp_1kxf0",
+              "name": "Pasta",
               "role": "Skater"
             }
           ]
