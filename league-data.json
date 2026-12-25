@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798233749648,
+  "updatedAt": 1798233807426,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -428,6 +428,14 @@
               "role": "Goalie"
             }
           ]
+        },
+        {
+          "id": "tm_my3hz8t5_q4oij",
+          "name": "The Pirate Bisons",
+          "abbr": "TPB",
+          "primaryColor": "#0055ff",
+          "secondaryColor": "#ffdd00",
+          "roster": []
         }
       ],
       "games": [],
