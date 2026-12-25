@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798209590882,
+  "updatedAt": 1798209603312,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -51,6 +51,11 @@
     {
       "id": "pl_my33k7fd_lho6j",
       "name": "Logan Stanley",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my33kh19_4jky2",
+      "name": "Matthew Schafer",
       "defaultRole": "Skater"
     }
   ],
@@ -129,6 +134,11 @@
             {
               "playerId": "pl_my33k7fd_lho6j",
               "name": "Logan Stanley",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my33kh19_4jky2",
+              "name": "Matthew Schafer",
               "role": "Skater"
             }
           ]
