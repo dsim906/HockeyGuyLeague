@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798233451830,
+  "updatedAt": 1798233475310,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -147,6 +147,11 @@
       "id": "pl_my3hrmp5_j8ef0",
       "name": "Erik Carlsson",
       "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my3hs4rx_i25xw",
+      "name": "Joel Blomquovist",
+      "defaultRole": "Goalie"
     }
   ],
   "seasons": [
@@ -347,6 +352,11 @@
               "playerId": "pl_my3hrmp5_j8ef0",
               "name": "Erik Carlsson",
               "role": "Skater"
+            },
+            {
+              "playerId": "pl_my3hs4rx_i25xw",
+              "name": "Joel Blomquovist",
+              "role": "Goalie"
             }
           ]
         }
