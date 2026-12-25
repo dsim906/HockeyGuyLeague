@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798209901253,
+  "updatedAt": 1798209970910,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -221,6 +221,14 @@
               "role": "Goalie"
             }
           ]
+        },
+        {
+          "id": "tm_my33sc66_w6ikp",
+          "name": "The Flying Eyes",
+          "abbr": "TFE",
+          "primaryColor": "#ff8800",
+          "secondaryColor": "#000000",
+          "roster": []
         }
       ],
       "games": [],
