@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798210152400,
+  "updatedAt": 1798233386488,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -122,6 +122,11 @@
       "id": "pl_my33vf39_de4hm",
       "name": "Samuel Errson",
       "defaultRole": "Goalie"
+    },
+    {
+      "id": "pl_my3hq7y5_f7uu9",
+      "name": "Rickard Rickell",
+      "defaultRole": "Skater"
     }
   ],
   "seasons": [
@@ -297,7 +302,13 @@
           "abbr": "THP",
           "primaryColor": "#c4c700",
           "secondaryColor": "#26292b",
-          "roster": []
+          "roster": [
+            {
+              "playerId": "pl_my3hq7y5_f7uu9",
+              "name": "Rickard Rickell",
+              "role": "Skater"
+            }
+          ]
         }
       ],
       "games": [],
