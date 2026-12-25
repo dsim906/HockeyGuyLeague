@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798233475310,
+  "updatedAt": 1798233533425,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -359,6 +359,14 @@
               "role": "Goalie"
             }
           ]
+        },
+        {
+          "id": "tm_my3htcyt_eeg06",
+          "name": "The Bs",
+          "abbr": "TBS",
+          "primaryColor": "#ffdd00",
+          "secondaryColor": "#ffffff",
+          "roster": []
         }
       ],
       "games": [],
