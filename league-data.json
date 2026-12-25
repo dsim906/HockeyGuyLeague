@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798210045185,
+  "updatedAt": 1798210075484,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -101,6 +101,11 @@
     {
       "id": "pl_my33txm2_u374i",
       "name": "Sean Couturier",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my33ulae_gn0ds",
+      "name": "Matvie Michkov",
       "defaultRole": "Skater"
     }
   ],
@@ -247,6 +252,11 @@
             {
               "playerId": "pl_my33txm2_u374i",
               "name": "Sean Couturier",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my33ulae_gn0ds",
+              "name": "Matvie Michkov",
               "role": "Skater"
             }
           ]
