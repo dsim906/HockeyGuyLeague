@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798233411864,
+  "updatedAt": 1798233429568,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -136,6 +136,11 @@
     {
       "id": "pl_my3hqru1_5qh7q",
       "name": "Bryan Rust",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my3hr5c5_ecxig",
+      "name": "Marcus Petterson",
       "defaultRole": "Skater"
     }
   ],
@@ -326,6 +331,11 @@
             {
               "playerId": "pl_my3hqru1_5qh7q",
               "name": "Bryan Rust",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my3hr5c5_ecxig",
+              "name": "Marcus Petterson",
               "role": "Skater"
             }
           ]
