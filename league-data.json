@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798209627170,
+  "updatedAt": 1798209748165,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -152,6 +152,14 @@
               "role": "Goalie"
             }
           ]
+        },
+        {
+          "id": "tm_my33nkfh_2yzq6",
+          "name": "The Park Rangers",
+          "abbr": "PRA",
+          "primaryColor": "#0055ff",
+          "secondaryColor": "#ff0000",
+          "roster": []
         }
       ],
       "games": [],
