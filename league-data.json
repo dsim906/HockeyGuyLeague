@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798209603312,
+  "updatedAt": 1798209627170,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -57,6 +57,11 @@
       "id": "pl_my33kh19_4jky2",
       "name": "Matthew Schafer",
       "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my33kypl_m59zv",
+      "name": "Semyon Varlamov",
+      "defaultRole": "Goalie"
     }
   ],
   "seasons": [
@@ -140,6 +145,11 @@
               "playerId": "pl_my33kh19_4jky2",
               "name": "Matthew Schafer",
               "role": "Skater"
+            },
+            {
+              "playerId": "pl_my33kypl_m59zv",
+              "name": "Semyon Varlamov",
+              "role": "Goalie"
             }
           ]
         }
