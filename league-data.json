@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798209970910,
+  "updatedAt": 1798209987902,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -92,6 +92,11 @@
       "id": "pl_my33quvp_x88a9",
       "name": "Igor Shesterkin",
       "defaultRole": "Goalie"
+    },
+    {
+      "id": "pl_my33spqp_b5f7c",
+      "name": "Owen Tippett",
+      "defaultRole": "Skater"
     }
   ],
   "seasons": [
@@ -228,7 +233,13 @@
           "abbr": "TFE",
           "primaryColor": "#ff8800",
           "secondaryColor": "#000000",
-          "roster": []
+          "roster": [
+            {
+              "playerId": "pl_my33spqp_b5f7c",
+              "name": "Owen Tippett",
+              "role": "Skater"
+            }
+          ]
         }
       ],
       "games": [],
