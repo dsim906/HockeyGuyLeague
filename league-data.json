@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798209292942,
+  "updatedAt": 1798209511029,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -83,6 +83,14 @@
               "role": "Goalie"
             }
           ]
+        },
+        {
+          "id": "tm_my33igy1_trvmv",
+          "name": "The Continents",
+          "abbr": "COT",
+          "primaryColor": "#ff7b00",
+          "secondaryColor": "#0c4a6e",
+          "roster": []
         }
       ],
       "games": [],
