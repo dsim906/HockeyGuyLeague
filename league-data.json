@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798233645995,
+  "updatedAt": 1798233671392,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -156,6 +156,11 @@
     {
       "id": "pl_my3hvs5t_fsrrm",
       "name": "Casey Mittlestadt",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my3hwc3t_c4zet",
+      "name": "Pavel Zacha",
       "defaultRole": "Skater"
     }
   ],
@@ -375,6 +380,11 @@
             {
               "playerId": "pl_my3hvs5t_fsrrm",
               "name": "Casey Mittlestadt",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my3hwc3t_c4zet",
+              "name": "Pavel Zacha",
               "role": "Skater"
             }
           ]
