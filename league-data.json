@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798233736843,
+  "updatedAt": 1798233749648,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -177,6 +177,11 @@
       "id": "pl_my3hxqll_tce6b",
       "name": "Charlie McAvoy",
       "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my3hy0hd_qbf04",
+      "name": "J Sway",
+      "defaultRole": "Goalie"
     }
   ],
   "seasons": [
@@ -416,6 +421,11 @@
               "playerId": "pl_my3hxqll_tce6b",
               "name": "Charlie McAvoy",
               "role": "Skater"
+            },
+            {
+              "playerId": "pl_my3hy0hd_qbf04",
+              "name": "J Sway",
+              "role": "Goalie"
             }
           ]
         }
