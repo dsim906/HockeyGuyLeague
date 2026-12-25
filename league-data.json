@@ -1,8 +1,14 @@
 {
   "version": 3,
-  "updatedAt": 1798205852275,
+  "updatedAt": 1798205886683,
   "activeSeasonId": "season_1",
-  "playersDirectory": [],
+  "playersDirectory": [
+    {
+      "id": "pl_my31ct5a_jaabh",
+      "name": "Ramen noodle",
+      "defaultRole": "Skater"
+    }
+  ],
   "seasons": [
     {
       "id": "season_1",
@@ -20,7 +26,13 @@
           "abbr": "RAM",
           "primaryColor": "#ffdd00",
           "secondaryColor": "#f07c0f",
-          "roster": []
+          "roster": [
+            {
+              "playerId": "pl_my31ct5a_jaabh",
+              "name": "Ramen noodle",
+              "role": "Skater"
+            }
+          ]
         }
       ],
       "games": [],
