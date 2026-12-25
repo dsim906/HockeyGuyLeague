@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798209810778,
+  "updatedAt": 1798209858373,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -71,6 +71,11 @@
     {
       "id": "pl_my33ox3u_npfxw",
       "name": "J.T. Miller",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my33pxpd_66gb8",
+      "name": "Alexis LaFreniere",
       "defaultRole": "Skater"
     }
   ],
@@ -178,6 +183,11 @@
             {
               "playerId": "pl_my33ox3u_npfxw",
               "name": "J.T. Miller",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my33pxpd_66gb8",
+              "name": "Alexis LaFreniere",
               "role": "Skater"
             }
           ]
