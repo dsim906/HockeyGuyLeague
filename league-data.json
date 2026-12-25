@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798209010863,
+  "updatedAt": 1798209260345,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -16,6 +16,11 @@
     {
       "id": "pl_my337rwl_0pqt9",
       "name": "Jesper Bratt",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my33d45d_m7qgy",
+      "name": "Luke Hughes",
       "defaultRole": "Skater"
     }
   ],
@@ -50,6 +55,11 @@
             {
               "playerId": "pl_my337rwl_0pqt9",
               "name": "Jesper Bratt",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my33d45d_m7qgy",
+              "name": "Luke Hughes",
               "role": "Skater"
             }
           ]
