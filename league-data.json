@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798208992604,
+  "updatedAt": 1798209010863,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -11,6 +11,11 @@
     {
       "id": "pl_my337dtd_cmevt",
       "name": "Jack Hughes",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my337rwl_0pqt9",
+      "name": "Jesper Bratt",
       "defaultRole": "Skater"
     }
   ],
@@ -40,6 +45,11 @@
             {
               "playerId": "pl_my337dtd_cmevt",
               "name": "Jack Hughes",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my337rwl_0pqt9",
+              "name": "Jesper Bratt",
               "role": "Skater"
             }
           ]
