@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798209789421,
+  "updatedAt": 1798209810778,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -66,6 +66,11 @@
     {
       "id": "pl_my33oghx_tn69t",
       "name": "Artemi Panarin",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my33ox3u_npfxw",
+      "name": "J.T. Miller",
       "defaultRole": "Skater"
     }
   ],
@@ -168,6 +173,11 @@
             {
               "playerId": "pl_my33oghx_tn69t",
               "name": "Artemi Panarin",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my33ox3u_npfxw",
+              "name": "J.T. Miller",
               "role": "Skater"
             }
           ]
