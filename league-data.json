@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": 1798205749991,
+  "updatedAt": 1798205852275,
   "activeSeasonId": "season_1",
   "playersDirectory": [],
   "seasons": [
@@ -13,7 +13,16 @@
         "playoffTeams": 4,
         "seriesLength": 3
       },
-      "teams": [],
+      "teams": [
+        {
+          "id": "tm_my31c2je_vbdhm",
+          "name": "Ramen Munchers",
+          "abbr": "RAM",
+          "primaryColor": "#ffdd00",
+          "secondaryColor": "#f07c0f",
+          "roster": []
+        }
+      ],
       "games": [],
       "playoffs": {
         "started": false,
