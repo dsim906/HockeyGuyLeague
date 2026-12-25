@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798210086046,
+  "updatedAt": 1798210098509,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -111,6 +111,11 @@
     {
       "id": "pl_my33utji_jm2iq",
       "name": "Cam York",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my33v35h_n2len",
+      "name": "Travis Sanhiem",
       "defaultRole": "Skater"
     }
   ],
@@ -267,6 +272,11 @@
             {
               "playerId": "pl_my33utji_jm2iq",
               "name": "Cam York",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my33v35h_n2len",
+              "name": "Travis Sanhiem",
               "role": "Skater"
             }
           ]
