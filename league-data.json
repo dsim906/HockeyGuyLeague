@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798233717834,
+  "updatedAt": 1798233736843,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -171,6 +171,11 @@
     {
       "id": "pl_my3hxbjt_g3d8e",
       "name": "Jonathan Aspirot",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my3hxqll_tce6b",
+      "name": "Charlie McAvoy",
       "defaultRole": "Skater"
     }
   ],
@@ -405,6 +410,11 @@
             {
               "playerId": "pl_my3hxbjt_g3d8e",
               "name": "Jonathan Aspirot",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my3hxqll_tce6b",
+              "name": "Charlie McAvoy",
               "role": "Skater"
             }
           ]
