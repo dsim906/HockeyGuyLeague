@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": 1798172916986,
+  "updatedAt": 1798172942159,
   "activeSeasonId": "season_1",
   "playersDirectory": [],
   "seasons": [
@@ -13,16 +13,7 @@
         "playoffTeams": 4,
         "seriesLength": 3
       },
-      "teams": [
-        {
-          "id": "tm_my2hq5e6_udtpj",
-          "name": "Test",
-          "abbr": "TST",
-          "primaryColor": "#00d4ff",
-          "secondaryColor": "#0c4a6e",
-          "roster": []
-        }
-      ],
+      "teams": [],
       "games": [],
       "playoffs": {
         "started": false,
