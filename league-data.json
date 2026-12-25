@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798209748165,
+  "updatedAt": 1798209789421,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -62,6 +62,11 @@
       "id": "pl_my33kypl_m59zv",
       "name": "Semyon Varlamov",
       "defaultRole": "Goalie"
+    },
+    {
+      "id": "pl_my33oghx_tn69t",
+      "name": "Artemi Panarin",
+      "defaultRole": "Skater"
     }
   ],
   "seasons": [
@@ -159,7 +164,13 @@
           "abbr": "PRA",
           "primaryColor": "#0055ff",
           "secondaryColor": "#ff0000",
-          "roster": []
+          "roster": [
+            {
+              "playerId": "pl_my33oghx_tn69t",
+              "name": "Artemi Panarin",
+              "role": "Skater"
+            }
+          ]
         }
       ],
       "games": [],
