@@ -1,69 +1,8 @@
 {
-  "version": 3,
-  "updatedAt": 1798206080658,
+  "version": 2,
+  "updatedAt": 1798208605878,
   "activeSeasonId": "season_1",
-  "playersDirectory": [
-    {
-      "id": "pl_my31ct5a_jaabh",
-      "name": "Ramen noodle",
-      "defaultRole": "Skater"
-    },
-    {
-      "id": "pl_my31d3ey_nler0",
-      "name": "Maruchan",
-      "defaultRole": "Skater"
-    },
-    {
-      "id": "pl_my31dez6_5n9kf",
-      "name": "Chicken Flav",
-      "defaultRole": "Skater"
-    },
-    {
-      "id": "pl_my31dx7y_rwcv2",
-      "name": "3 mins",
-      "defaultRole": "Skater"
-    },
-    {
-      "id": "pl_my31evd6_8sw4x",
-      "name": "Bag",
-      "defaultRole": "Skater"
-    },
-    {
-      "id": "pl_my31ezq6_jxt6m",
-      "name": "a",
-      "defaultRole": "Goalie"
-    },
-    {
-      "id": "pl_my31fuli_zhyed",
-      "name": "b",
-      "defaultRole": "Skater"
-    },
-    {
-      "id": "pl_my31fy2e_l2f7y",
-      "name": "c",
-      "defaultRole": "Skater"
-    },
-    {
-      "id": "pl_my31g2w6_sqn69",
-      "name": "d",
-      "defaultRole": "Skater"
-    },
-    {
-      "id": "pl_my31g6oq_xhsea",
-      "name": "e",
-      "defaultRole": "Skater"
-    },
-    {
-      "id": "pl_my31gar6_mrmna",
-      "name": "f",
-      "defaultRole": "Skater"
-    },
-    {
-      "id": "pl_my31gg7i_fkpzy",
-      "name": "g",
-      "defaultRole": "Goalie"
-    }
-  ],
+  "playersDirectory": [],
   "seasons": [
     {
       "id": "season_1",
@@ -76,118 +15,15 @@
       },
       "teams": [
         {
-          "id": "tm_my31c2je_vbdhm",
-          "name": "Ramen Munchers",
-          "abbr": "RAM",
-          "primaryColor": "#ffdd00",
-          "secondaryColor": "#f07c0f",
-          "roster": [
-            {
-              "playerId": "pl_my31ct5a_jaabh",
-              "name": "Ramen noodle",
-              "role": "Skater"
-            },
-            {
-              "playerId": "pl_my31d3ey_nler0",
-              "name": "Maruchan",
-              "role": "Skater"
-            },
-            {
-              "playerId": "pl_my31dez6_5n9kf",
-              "name": "Chicken Flav",
-              "role": "Skater"
-            },
-            {
-              "playerId": "pl_my31dx7y_rwcv2",
-              "name": "3 mins",
-              "role": "Skater"
-            },
-            {
-              "playerId": "pl_my31evd6_8sw4x",
-              "name": "Bag",
-              "role": "Skater"
-            },
-            {
-              "playerId": "pl_my31ezq6_jxt6m",
-              "name": "a",
-              "role": "Goalie"
-            }
-          ]
-        },
-        {
-          "id": "tm_my31fq7i_idmlo",
-          "name": "Mousies",
-          "abbr": "MOU",
-          "primaryColor": "#616d70",
-          "secondaryColor": "#fafafa",
-          "roster": [
-            {
-              "playerId": "pl_my31fuli_zhyed",
-              "name": "b",
-              "role": "Skater"
-            },
-            {
-              "playerId": "pl_my31fy2e_l2f7y",
-              "name": "c",
-              "role": "Skater"
-            },
-            {
-              "playerId": "pl_my31g2w6_sqn69",
-              "name": "d",
-              "role": "Skater"
-            },
-            {
-              "playerId": "pl_my31g6oq_xhsea",
-              "name": "e",
-              "role": "Skater"
-            },
-            {
-              "playerId": "pl_my31gar6_mrmna",
-              "name": "f",
-              "role": "Skater"
-            },
-            {
-              "playerId": "pl_my31gg7i_fkpzy",
-              "name": "g",
-              "role": "Goalie"
-            }
-          ]
+          "id": "tm_my32z358_v291z",
+          "name": "The Jerseys",
+          "abbr": "JER",
+          "primaryColor": "#ff0000",
+          "secondaryColor": "#000000",
+          "roster": []
         }
       ],
-      "games": [
-        {
-          "id": "gm_1_1",
-          "gameNumber": 1,
-          "phase": "regular",
-          "round": 1,
-          "seriesId": null,
-          "seriesGameNum": null,
-          "homeTeamId": "tm_my31c2je_vbdhm",
-          "awayTeamId": "tm_my31fq7i_idmlo",
-          "status": "scheduled",
-          "homeScore": null,
-          "awayScore": null,
-          "otType": "REG",
-          "skaterStats": {},
-          "goalieStats": {}
-        },
-        {
-          "id": "gm_2_2",
-          "gameNumber": 2,
-          "phase": "regular",
-          "round": 2,
-          "seriesId": null,
-          "seriesGameNum": null,
-          "homeTeamId": "tm_my31fq7i_idmlo",
-          "awayTeamId": "tm_my31c2je_vbdhm",
-          "status": "scheduled",
-          "homeScore": null,
-          "awayScore": null,
-          "otType": "REG",
-          "skaterStats": {},
-          "goalieStats": {}
-        }
-      ],
+      "games": [],
       "playoffs": {
         "started": false,
         "completed": false,
@@ -196,6 +32,5 @@
         "rounds": []
       }
     }
-  ],
-  "bulletin": ""
+  ]
 }
