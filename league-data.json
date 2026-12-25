@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": 1798206056358,
+  "updatedAt": 1798206080658,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -154,7 +154,40 @@
           ]
         }
       ],
-      "games": [],
+      "games": [
+        {
+          "id": "gm_1_1",
+          "gameNumber": 1,
+          "phase": "regular",
+          "round": 1,
+          "seriesId": null,
+          "seriesGameNum": null,
+          "homeTeamId": "tm_my31c2je_vbdhm",
+          "awayTeamId": "tm_my31fq7i_idmlo",
+          "status": "scheduled",
+          "homeScore": null,
+          "awayScore": null,
+          "otType": "REG",
+          "skaterStats": {},
+          "goalieStats": {}
+        },
+        {
+          "id": "gm_2_2",
+          "gameNumber": 2,
+          "phase": "regular",
+          "round": 2,
+          "seriesId": null,
+          "seriesGameNum": null,
+          "homeTeamId": "tm_my31fq7i_idmlo",
+          "awayTeamId": "tm_my31c2je_vbdhm",
+          "status": "scheduled",
+          "homeScore": null,
+          "awayScore": null,
+          "otType": "REG",
+          "skaterStats": {},
+          "goalieStats": {}
+        }
+      ],
       "playoffs": {
         "started": false,
         "completed": false,
