@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798233682562,
+  "updatedAt": 1798233717834,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -166,6 +166,11 @@
     {
       "id": "pl_my3hwkpp_1kxf0",
       "name": "Pasta",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my3hxbjt_g3d8e",
+      "name": "Jonathan Aspirot",
       "defaultRole": "Skater"
     }
   ],
@@ -395,6 +400,11 @@
             {
               "playerId": "pl_my3hwkpp_1kxf0",
               "name": "Pasta",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my3hxbjt_g3d8e",
+              "name": "Jonathan Aspirot",
               "role": "Skater"
             }
           ]
