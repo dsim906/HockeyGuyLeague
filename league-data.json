@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798210098509,
+  "updatedAt": 1798210114232,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -117,6 +117,11 @@
       "id": "pl_my33v35h_n2len",
       "name": "Travis Sanhiem",
       "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my33vf39_de4hm",
+      "name": "Samuel Errson",
+      "defaultRole": "Goalie"
     }
   ],
   "seasons": [
@@ -278,6 +283,11 @@
               "playerId": "pl_my33v35h_n2len",
               "name": "Travis Sanhiem",
               "role": "Skater"
+            },
+            {
+              "playerId": "pl_my33vf39_de4hm",
+              "name": "Samuel Errson",
+              "role": "Goalie"
             }
           ]
         }
