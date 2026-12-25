@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798209874898,
+  "updatedAt": 1798209886869,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -81,6 +81,11 @@
     {
       "id": "pl_my33qaaq_iwjna",
       "name": "K'Andre Miller",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my33qjp2_22cfh",
+      "name": "Adam Fox",
       "defaultRole": "Skater"
     }
   ],
@@ -198,6 +203,11 @@
             {
               "playerId": "pl_my33qaaq_iwjna",
               "name": "K'Andre Miller",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my33qjp2_22cfh",
+              "name": "Adam Fox",
               "role": "Skater"
             }
           ]
