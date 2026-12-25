@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798233533425,
+  "updatedAt": 1798233645995,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -152,6 +152,11 @@
       "id": "pl_my3hs4rx_i25xw",
       "name": "Joel Blomquovist",
       "defaultRole": "Goalie"
+    },
+    {
+      "id": "pl_my3hvs5t_fsrrm",
+      "name": "Casey Mittlestadt",
+      "defaultRole": "Skater"
     }
   ],
   "seasons": [
@@ -366,7 +371,13 @@
           "abbr": "TBS",
           "primaryColor": "#ffdd00",
           "secondaryColor": "#ffffff",
-          "roster": []
+          "roster": [
+            {
+              "playerId": "pl_my3hvs5t_fsrrm",
+              "name": "Casey Mittlestadt",
+              "role": "Skater"
+            }
+          ]
         }
       ],
       "games": [],
