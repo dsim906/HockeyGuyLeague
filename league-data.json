@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": 1798205983367,
+  "updatedAt": 1798205988340,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -27,6 +27,11 @@
       "id": "pl_my31evd6_8sw4x",
       "name": "Bag",
       "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my31ezq6_jxt6m",
+      "name": "a",
+      "defaultRole": "Goalie"
     }
   ],
   "seasons": [
@@ -71,6 +76,11 @@
               "playerId": "pl_my31evd6_8sw4x",
               "name": "Bag",
               "role": "Skater"
+            },
+            {
+              "playerId": "pl_my31ezq6_jxt6m",
+              "name": "a",
+              "role": "Goalie"
             }
           ]
         }
