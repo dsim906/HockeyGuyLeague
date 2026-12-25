@@ -1,11 +1,16 @@
 {
   "version": 3,
-  "updatedAt": 1798205886683,
+  "updatedAt": 1798205899788,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
       "id": "pl_my31ct5a_jaabh",
       "name": "Ramen noodle",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my31d3ey_nler0",
+      "name": "Maruchan",
       "defaultRole": "Skater"
     }
   ],
@@ -30,6 +35,11 @@
             {
               "playerId": "pl_my31ct5a_jaabh",
               "name": "Ramen noodle",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my31d3ey_nler0",
+              "name": "Maruchan",
               "role": "Skater"
             }
           ]
