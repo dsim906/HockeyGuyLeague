@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798209886869,
+  "updatedAt": 1798209901253,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -87,6 +87,11 @@
       "id": "pl_my33qjp2_22cfh",
       "name": "Adam Fox",
       "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my33quvp_x88a9",
+      "name": "Igor Shesterkin",
+      "defaultRole": "Goalie"
     }
   ],
   "seasons": [
@@ -209,6 +214,11 @@
               "playerId": "pl_my33qjp2_22cfh",
               "name": "Adam Fox",
               "role": "Skater"
+            },
+            {
+              "playerId": "pl_my33quvp_x88a9",
+              "name": "Igor Shesterkin",
+              "role": "Goalie"
             }
           ]
         }
