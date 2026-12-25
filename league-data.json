@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": 1798206028347,
+  "updatedAt": 1798206032859,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -36,6 +36,11 @@
     {
       "id": "pl_my31fuli_zhyed",
       "name": "b",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my31fy2e_l2f7y",
+      "name": "c",
       "defaultRole": "Skater"
     }
   ],
@@ -99,6 +104,11 @@
             {
               "playerId": "pl_my31fuli_zhyed",
               "name": "b",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my31fy2e_l2f7y",
+              "name": "c",
               "role": "Skater"
             }
           ]
