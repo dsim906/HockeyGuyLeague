@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798209858373,
+  "updatedAt": 1798209874898,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -76,6 +76,11 @@
     {
       "id": "pl_my33pxpd_66gb8",
       "name": "Alexis LaFreniere",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my33qaaq_iwjna",
+      "name": "K'Andre Miller",
       "defaultRole": "Skater"
     }
   ],
@@ -188,6 +193,11 @@
             {
               "playerId": "pl_my33pxpd_66gb8",
               "name": "Alexis LaFreniere",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my33qaaq_iwjna",
+              "name": "K'Andre Miller",
               "role": "Skater"
             }
           ]
