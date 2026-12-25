@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": 1798205914829,
+  "updatedAt": 1798205938527,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -16,6 +16,11 @@
     {
       "id": "pl_my31dez6_5n9kf",
       "name": "Chicken Flav",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my31dx7y_rwcv2",
+      "name": "3 mins",
       "defaultRole": "Skater"
     }
   ],
@@ -50,6 +55,11 @@
             {
               "playerId": "pl_my31dez6_5n9kf",
               "name": "Chicken Flav",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my31dx7y_rwcv2",
+              "name": "3 mins",
               "role": "Skater"
             }
           ]
