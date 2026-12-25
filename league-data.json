@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798209276806,
+  "updatedAt": 1798209292942,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -27,6 +27,11 @@
       "id": "pl_my33dh39_qzh2l",
       "name": "Dougie Hamilton",
       "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my33dt75_srb1h",
+      "name": "Nico Daws",
+      "defaultRole": "Goalie"
     }
   ],
   "seasons": [
@@ -71,6 +76,11 @@
               "playerId": "pl_my33dh39_qzh2l",
               "name": "Dougie Hamilton",
               "role": "Skater"
+            },
+            {
+              "playerId": "pl_my33dt75_srb1h",
+              "name": "Nico Daws",
+              "role": "Goalie"
             }
           ]
         }
