@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798233439324,
+  "updatedAt": 1798233451830,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -141,6 +141,11 @@
     {
       "id": "pl_my3hr5c5_ecxig",
       "name": "Marcus Pettersson",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my3hrmp5_j8ef0",
+      "name": "Erik Carlsson",
       "defaultRole": "Skater"
     }
   ],
@@ -336,6 +341,11 @@
             {
               "playerId": "pl_my3hr5c5_ecxig",
               "name": "Marcus Pettersson",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my3hrmp5_j8ef0",
+              "name": "Erik Carlsson",
               "role": "Skater"
             }
           ]
