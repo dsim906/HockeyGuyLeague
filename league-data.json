@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798550891366,
+  "updatedAt": 1798550908604,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -201,6 +201,11 @@
     {
       "id": "pl_my8qrgaf_bbtdu",
       "name": "Rasmus Dhalin",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my8qrtwr_ydkwn",
+      "name": "Bowen Byram",
       "defaultRole": "Skater"
     }
   ],
@@ -474,6 +479,11 @@
             {
               "playerId": "pl_my8qrgaf_bbtdu",
               "name": "Rasmus Dhalin",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my8qrtwr_ydkwn",
+              "name": "Bowen Byram",
               "role": "Skater"
             }
           ]
