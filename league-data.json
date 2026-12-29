@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798551074956,
+  "updatedAt": 1798551179794,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -212,6 +212,11 @@
       "id": "pl_my8qsq4v_1dqia",
       "name": "Ukko-Pekka Luukkonen",
       "defaultRole": "Goalie"
+    },
+    {
+      "id": "pl_my8qxmsv_25j9i",
+      "name": "Cole Caufield",
+      "defaultRole": "Skater"
     }
   ],
   "seasons": [
@@ -504,7 +509,13 @@
           "abbr": "HAB",
           "primaryColor": "#a20b29",
           "secondaryColor": "#164b6a",
-          "roster": []
+          "roster": [
+            {
+              "playerId": "pl_my8qxmsv_25j9i",
+              "name": "Cole Caufield",
+              "role": "Skater"
+            }
+          ]
         }
       ],
       "games": [],
