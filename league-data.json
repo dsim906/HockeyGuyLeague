@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798550802074,
+  "updatedAt": 1798550891366,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -196,6 +196,11 @@
     {
       "id": "pl_my8qpjnf_ekyi5",
       "name": "Alex Tuch",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my8qrgaf_bbtdu",
+      "name": "Rasmus Dhalin",
       "defaultRole": "Skater"
     }
   ],
@@ -464,6 +469,11 @@
             {
               "playerId": "pl_my8qpjnf_ekyi5",
               "name": "Alex Tuch",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my8qrgaf_bbtdu",
+              "name": "Rasmus Dhalin",
               "role": "Skater"
             }
           ]
