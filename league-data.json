@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798551498981,
+  "updatedAt": 1798551520069,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -251,6 +251,11 @@
     {
       "id": "pl_my8r4hew_g24wb",
       "name": "Tim Stutzle",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my8r4xmc_l24xc",
+      "name": "Drake Batherson",
       "defaultRole": "Skater"
     }
   ],
@@ -592,6 +597,11 @@
             {
               "playerId": "pl_my8r4hew_g24wb",
               "name": "Tim Stutzle",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my8r4xmc_l24xc",
+              "name": "Drake Batherson",
               "role": "Skater"
             }
           ]
