@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798551520069,
+  "updatedAt": 1798551538653,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -256,6 +256,11 @@
     {
       "id": "pl_my8r4xmc_l24xc",
       "name": "Drake Batherson",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my8r5c1k_cr2um",
+      "name": "Jake Sanderson",
       "defaultRole": "Skater"
     }
   ],
@@ -602,6 +607,11 @@
             {
               "playerId": "pl_my8r4xmc_l24xc",
               "name": "Drake Batherson",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my8r5c1k_cr2um",
+              "name": "Jake Sanderson",
               "role": "Skater"
             }
           ]
