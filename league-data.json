@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798551196894,
+  "updatedAt": 1798551215775,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -221,6 +221,11 @@
     {
       "id": "pl_my8qy0br_hrnma",
       "name": "Nick Suzuki",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my8qyevj_myap4",
+      "name": "Juraj Slafkosky",
       "defaultRole": "Skater"
     }
   ],
@@ -523,6 +528,11 @@
             {
               "playerId": "pl_my8qy0br_hrnma",
               "name": "Nick Suzuki",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my8qyevj_myap4",
+              "name": "Juraj Slafkosky",
               "role": "Skater"
             }
           ]
