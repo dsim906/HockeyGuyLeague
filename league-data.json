@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798551538653,
+  "updatedAt": 1798551564955,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -261,6 +261,11 @@
     {
       "id": "pl_my8r5c1k_cr2um",
       "name": "Jake Sanderson",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my8r5wb8_kqm0o",
+      "name": "Artem Zub",
       "defaultRole": "Skater"
     }
   ],
@@ -612,6 +617,11 @@
             {
               "playerId": "pl_my8r5c1k_cr2um",
               "name": "Jake Sanderson",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my8r5wb8_kqm0o",
+              "name": "Artem Zub",
               "role": "Skater"
             }
           ]
