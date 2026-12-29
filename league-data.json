@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798551232541,
+  "updatedAt": 1798551247389,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -231,6 +231,11 @@
     {
       "id": "pl_my8qyrtw_nyr3g",
       "name": "Mike Matheson",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my8qz38v_ovr8c",
+      "name": "Noah Dobson",
       "defaultRole": "Skater"
     }
   ],
@@ -543,6 +548,11 @@
             {
               "playerId": "pl_my8qyrtw_nyr3g",
               "name": "Mike Matheson",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my8qz38v_ovr8c",
+              "name": "Noah Dobson",
               "role": "Skater"
             }
           ]
