@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798550723777,
+  "updatedAt": 1798550770991,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -186,6 +186,11 @@
     {
       "id": "pl_my8qnuvm_optd9",
       "name": "Zach Benson",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my8qovfz_3aw4l",
+      "name": "Tage Thompson",
       "defaultRole": "Skater"
     }
   ],
@@ -444,6 +449,11 @@
             {
               "playerId": "pl_my8qnuvm_optd9",
               "name": "Zach Benson",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my8qovfz_3aw4l",
+              "name": "Tage Thompson",
               "role": "Skater"
             }
           ]
