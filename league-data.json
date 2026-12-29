@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798551264686,
+  "updatedAt": 1798551439796,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -566,6 +566,14 @@
               "role": "Goalie"
             }
           ]
+        },
+        {
+          "id": "tm_my8r37eg_8qhzw",
+          "name": "The Romans",
+          "abbr": "ROM",
+          "primaryColor": "#c29e3d",
+          "secondaryColor": "#b80000",
+          "roster": []
         }
       ],
       "games": [],
