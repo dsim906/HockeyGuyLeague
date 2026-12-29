@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798550950649,
+  "updatedAt": 1798551074956,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -497,6 +497,14 @@
               "role": "Goalie"
             }
           ]
+        },
+        {
+          "id": "tm_my8qvdtg_z3riz",
+          "name": "Le Habs",
+          "abbr": "HAB",
+          "primaryColor": "#a20b29",
+          "secondaryColor": "#164b6a",
+          "roster": []
         }
       ],
       "games": [],
