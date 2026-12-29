@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798550908604,
+  "updatedAt": 1798550950649,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -207,6 +207,11 @@
       "id": "pl_my8qrtwr_ydkwn",
       "name": "Bowen Byram",
       "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my8qsq4v_1dqia",
+      "name": "Ukko-Pekka Luukkonen",
+      "defaultRole": "Goalie"
     }
   ],
   "seasons": [
@@ -485,6 +490,11 @@
               "playerId": "pl_my8qrtwr_ydkwn",
               "name": "Bowen Byram",
               "role": "Skater"
+            },
+            {
+              "playerId": "pl_my8qsq4v_1dqia",
+              "name": "Ukko-Pekka Luukkonen",
+              "role": "Goalie"
             }
           ]
         }
