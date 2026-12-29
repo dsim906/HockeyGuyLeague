@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798550770991,
+  "updatedAt": 1798550802074,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -191,6 +191,11 @@
     {
       "id": "pl_my8qovfz_3aw4l",
       "name": "Tage Thompson",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my8qpjnf_ekyi5",
+      "name": "Alex Tuch",
       "defaultRole": "Skater"
     }
   ],
@@ -454,6 +459,11 @@
             {
               "playerId": "pl_my8qovfz_3aw4l",
               "name": "Tage Thompson",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my8qpjnf_ekyi5",
+              "name": "Alex Tuch",
               "role": "Skater"
             }
           ]
