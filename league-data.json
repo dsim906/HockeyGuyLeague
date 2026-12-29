@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798551215775,
+  "updatedAt": 1798551232541,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -226,6 +226,11 @@
     {
       "id": "pl_my8qyevj_myap4",
       "name": "Juraj Slafkosky",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my8qyrtw_nyr3g",
+      "name": "Mike Matheson",
       "defaultRole": "Skater"
     }
   ],
@@ -533,6 +538,11 @@
             {
               "playerId": "pl_my8qyevj_myap4",
               "name": "Juraj Slafkosky",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my8qyrtw_nyr3g",
+              "name": "Mike Matheson",
               "role": "Skater"
             }
           ]
