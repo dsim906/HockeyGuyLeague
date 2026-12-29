@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798551469837,
+  "updatedAt": 1798551498981,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -246,6 +246,11 @@
     {
       "id": "pl_my8r3uy0_nx0fl",
       "name": "Brady Tkachuk",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my8r4hew_g24wb",
+      "name": "Tim Stutzle",
       "defaultRole": "Skater"
     }
   ],
@@ -582,6 +587,11 @@
             {
               "playerId": "pl_my8r3uy0_nx0fl",
               "name": "Brady Tkachuk",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my8r4hew_g24wb",
+              "name": "Tim Stutzle",
               "role": "Skater"
             }
           ]
