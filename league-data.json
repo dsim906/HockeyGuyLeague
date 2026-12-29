@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798551247389,
+  "updatedAt": 1798551264686,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -237,6 +237,11 @@
       "id": "pl_my8qz38v_ovr8c",
       "name": "Noah Dobson",
       "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my8qzgn3_tz1j7",
+      "name": "Jacob Fowler",
+      "defaultRole": "Goalie"
     }
   ],
   "seasons": [
@@ -554,6 +559,11 @@
               "playerId": "pl_my8qz38v_ovr8c",
               "name": "Noah Dobson",
               "role": "Skater"
+            },
+            {
+              "playerId": "pl_my8qzgn3_tz1j7",
+              "name": "Jacob Fowler",
+              "role": "Goalie"
             }
           ]
         }
