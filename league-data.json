@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798233807426,
+  "updatedAt": 1798550723777,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -182,6 +182,11 @@
       "id": "pl_my3hy0hd_qbf04",
       "name": "J Sway",
       "defaultRole": "Goalie"
+    },
+    {
+      "id": "pl_my8qnuvm_optd9",
+      "name": "Zach Benson",
+      "defaultRole": "Skater"
     }
   ],
   "seasons": [
@@ -435,7 +440,13 @@
           "abbr": "TPB",
           "primaryColor": "#0055ff",
           "secondaryColor": "#ffdd00",
-          "roster": []
+          "roster": [
+            {
+              "playerId": "pl_my8qnuvm_optd9",
+              "name": "Zach Benson",
+              "role": "Skater"
+            }
+          ]
         }
       ],
       "games": [],
