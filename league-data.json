@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798551179794,
+  "updatedAt": 1798551196894,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -216,6 +216,11 @@
     {
       "id": "pl_my8qxmsv_25j9i",
       "name": "Cole Caufield",
+      "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my8qy0br_hrnma",
+      "name": "Nick Suzuki",
       "defaultRole": "Skater"
     }
   ],
@@ -513,6 +518,11 @@
             {
               "playerId": "pl_my8qxmsv_25j9i",
               "name": "Cole Caufield",
+              "role": "Skater"
+            },
+            {
+              "playerId": "pl_my8qy0br_hrnma",
+              "name": "Nick Suzuki",
               "role": "Skater"
             }
           ]
