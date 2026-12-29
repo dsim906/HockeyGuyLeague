@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798551564955,
+  "updatedAt": 1798551577215,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -267,6 +267,11 @@
       "id": "pl_my8r5wb8_kqm0o",
       "name": "Artem Zub",
       "defaultRole": "Skater"
+    },
+    {
+      "id": "pl_my8r65sc_1pn40",
+      "name": "Linus Ullmark",
+      "defaultRole": "Goalie"
     }
   ],
   "seasons": [
@@ -623,6 +628,11 @@
               "playerId": "pl_my8r5wb8_kqm0o",
               "name": "Artem Zub",
               "role": "Skater"
+            },
+            {
+              "playerId": "pl_my8r65sc_1pn40",
+              "name": "Linus Ullmark",
+              "role": "Goalie"
             }
           ]
         }
