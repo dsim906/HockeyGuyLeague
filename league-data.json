@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798551439796,
+  "updatedAt": 1798551469837,
   "activeSeasonId": "season_1",
   "playersDirectory": [
     {
@@ -242,6 +242,11 @@
       "id": "pl_my8qzgn3_tz1j7",
       "name": "Jacob Fowler",
       "defaultRole": "Goalie"
+    },
+    {
+      "id": "pl_my8r3uy0_nx0fl",
+      "name": "Brady Tkachuk",
+      "defaultRole": "Skater"
     }
   ],
   "seasons": [
@@ -573,7 +578,13 @@
           "abbr": "ROM",
           "primaryColor": "#c29e3d",
           "secondaryColor": "#b80000",
-          "roster": []
+          "roster": [
+            {
+              "playerId": "pl_my8r3uy0_nx0fl",
+              "name": "Brady Tkachuk",
+              "role": "Skater"
+            }
+          ]
         }
       ],
       "games": [],
